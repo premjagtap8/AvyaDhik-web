@@ -5,11 +5,19 @@
    - Glass blur lives on ::before, NOT on .navbar itself, because
      backdrop-filter on an ancestor would trap position: fixed
      children (the mobile backdrop) inside the header.
+   - The logo PNG has the "Care | Equipment | Technology | Wellbeing"
+     line baked into it, so that line is only readable when the logo
+     is rendered large. --logo-h controls that size.
    ========================================================== */
 
 .navbar {
-  --nav-h-base: 76px;
+  /* CHANGED: taller header so the logo (and the 4 words under it) can be bigger.
+     Before: 76px  ->  After: 108px */
+  --nav-h-base: 108px;
   --nav-h: var(--nav-h-base);
+  /* CHANGED: logo now fills almost the whole header height.
+     Before: nav height - 12px (64px)  ->  After: nav height - 10px (98px) */
+  --logo-h: calc(var(--nav-h) - 10px);
 
   position: sticky;
   top: 0;
@@ -31,9 +39,10 @@
   backdrop-filter: saturate(180%) blur(12px);
 }
 
-/* Slightly more compact + shadow once the page is scrolled */
+/* Shadow once scrolled. CHANGED: only shrinks by 6px (was 8px) so the logo
+   text never drops back to an unreadable size while scrolling. */
 .navbar.is-scrolled {
-  --nav-h: calc(var(--nav-h-base) - 8px);
+  --nav-h: calc(var(--nav-h-base) - 6px);
   box-shadow: 0 6px 24px rgba(11, 30, 54, 0.08);
 }
 
@@ -61,9 +70,13 @@
 }
 
 .navbar__logo-img {
-  height: calc(var(--nav-h) - 12px);
+  height: var(--logo-h);              /* CHANGED: uses the shared variable */
   width: auto;
+  max-width: none;                    /* CHANGED: a global `img { max-width:100% }` can't squash it */
   display: block;
+  object-fit: contain;
+  /* CHANGED: crisper downscaling so tiny text stays sharp */
+  image-rendering: -webkit-optimize-contrast;
   transition: height 0.25s ease;
 }
 
@@ -286,7 +299,8 @@
 /* ---------- Tablet and mobile ---------- */
 @media (max-width: 900px) {
   .navbar {
-    --nav-h-base: 68px;
+    /* CHANGED: was 68px. Taller so the logo tagline stays legible on tablets. */
+    --nav-h-base: 88px;
   }
 
   .navbar__toggle {
@@ -410,7 +424,8 @@
 /* ---------- Small phones ---------- */
 @media (max-width: 480px) {
   .navbar {
-    --nav-h-base: 64px;
+    /* CHANGED: was 64px. */
+    --nav-h-base: 80px;
   }
 
   .navbar__menu,

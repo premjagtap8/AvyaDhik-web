@@ -60,7 +60,7 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [servicesOpen, menuOpen]);
 
-  // Add a shadow / compact height once the page is scrolled
+  // Add a shadow once the page is scrolled
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -120,11 +120,19 @@ export default function Navbar() {
     >
       <div className="container navbar__inner">
         <Link to="/" className="navbar__logo" aria-label="AVYADHIK Healthcare Group home">
+          {/*
+            The "Care | Equipment | Technology | Wellbeing" line is part of the
+            PNG itself, so it can only be made readable by rendering the logo
+            larger. Size is controlled in Navbar.css (.navbar__logo-img).
+            eager + high priority = the logo is never lazy / blurry on first paint.
+          */}
           <img
             src={logo}
-            alt="AVYADHIK Healthcare Group"
+            alt="AVYADHIK Healthcare Group - Care, Equipment, Technology, Wellbeing"
             className="navbar__logo-img"
             decoding="async"
+            loading="eager"
+            fetchPriority="high"
           />
         </Link>
 
@@ -187,7 +195,7 @@ export default function Navbar() {
             </li>
 
             <li>
-              <NavLink to="/trust-credibility" className="navbar__link">Trust & Credibility</NavLink>
+              <NavLink to="/trust-credibility" className="navbar__link">Trust &amp; Credibility</NavLink>
             </li>
             <li>
               <NavLink to="/contact" className="navbar__cta">Contact / Enquire</NavLink>

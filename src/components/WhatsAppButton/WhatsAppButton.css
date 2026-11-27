@@ -1,0 +1,141 @@
+/* =====================================================================
+   Floating WhatsApp help button
+   ===================================================================== */
+.wa-fab {
+  --wa-green: #25d366;
+  --wa-green-ink: #0b7a4b; /* darker green: 5:1+ contrast for the "Help" text on white */
+  --wa-offset: clamp(14px, 2.2vw, 28px);
+
+  position: fixed;
+  right: calc(var(--wa-offset) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--wa-offset) + env(safe-area-inset-bottom, 0px));
+  z-index: 90; /* above page content; keep below your navbar / modals (raise if hidden) */
+
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 20px 8px 14px;
+
+  color: var(--wa-green-ink);
+  background: #fff;
+  border: 1px solid rgba(18, 48, 74, 0.08);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(18, 48, 74, 0.16), 0 2px 6px rgba(18, 48, 74, 0.08);
+
+  font-family: var(--font-heading, inherit);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wa-fab__icon {
+  flex: none;
+  color: var(--wa-green);
+}
+
+/* Notification dot, top-right corner of the pill */
+.wa-fab__dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff3b30;
+  border: 2px solid #fff;
+}
+
+.wa-fab:focus-visible {
+  outline: 3px solid var(--wa-green-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wa-fab:hover {
+    box-shadow: 0 12px 28px rgba(18, 48, 74, 0.22), 0 3px 8px rgba(18, 48, 74, 0.1);
+  }
+}
+
+/* Motion: a short entrance and a dot pulse that stops after a few repeats,
+   so it draws attention once without nagging. */
+@media (prefers-reduced-motion: no-preference) {
+  .wa-fab {
+    animation: wa-in 0.5s 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .wa-fab:hover {
+    transform: translateY(-2px);
+  }
+
+  .wa-fab:active {
+    transform: scale(0.97);
+  }
+
+  .wa-fab__dot::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid #ff3b30;
+    animation: wa-ping 1.6s 1.6s ease-out 3;
+    opacity: 0;
+  }
+
+  @keyframes wa-in {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes wa-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+}
+
+/* Phones: icon only, so it never covers content or form fields */
+@media (max-width: 600px) {
+  .wa-fab {
+    width: 56px;
+    height: 56px;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .wa-fab__label {
+    /* hidden visually, still announced via the link's aria-label */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .wa-fab__icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media print {
+  .wa-fab {
+    display: none;
+  }
+}

@@ -1,0 +1,167 @@
+/* ---------- Hero ---------- */
+.lg-hero {
+  background: linear-gradient(135deg, var(--support-blue) 0%, var(--white) 70%);
+  padding: 64px 0 44px;
+}
+
+.lg-hero__inner {
+  max-width: 860px;
+}
+
+.lg-eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 10px;
+}
+
+.lg-updated {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--grey-600);
+}
+
+/* ---------- Body ---------- */
+.lg-body {
+  max-width: 860px;
+  padding-top: 40px;
+  padding-bottom: 24px;
+}
+
+.lg-draft {
+  background: #fff8e1;
+  border-left: 4px solid #f9a825;
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-size: 0.92rem;
+  color: #5d4300;
+  margin-bottom: 28px;
+}
+
+.lg-intro {
+  font-size: 1.05rem;
+  color: var(--grey-600);
+  margin-bottom: 28px;
+}
+
+/* ---------- Table of contents ---------- */
+.lg-toc {
+  background: var(--grey-100);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  margin-bottom: 40px;
+}
+
+.lg-toc h2 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.lg-toc ol {
+  list-style: decimal;
+  padding-left: 20px;
+  columns: 2;
+  column-gap: 32px;
+}
+
+.lg-toc li {
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+  break-inside: avoid;
+}
+
+.lg-toc a {
+  color: var(--navy);
+}
+
+.lg-toc a:hover {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+/* ---------- Sections ---------- */
+.lg-section {
+  margin-bottom: 36px;
+  scroll-margin-top: 92px;
+}
+
+.lg-section h2 {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+}
+
+.lg-section p {
+  color: var(--charcoal);
+  margin-bottom: 12px;
+}
+
+.lg-list {
+  margin: 0 0 12px;
+}
+
+.lg-list li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 8px;
+  font-size: 0.96rem;
+}
+
+.lg-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.lg-note {
+  background: var(--support-blue);
+  border-left: 4px solid var(--navy);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+}
+
+.lg-footer {
+  border-top: 1px solid var(--grey-300);
+  padding-top: 20px;
+  font-size: 0.95rem;
+  color: var(--grey-600);
+}
+
+.lg-footer a {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+/* ---------- Tablet / mobile ---------- */
+@media (max-width: 960px) {
+  .lg-section {
+    scroll-margin-top: 84px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lg-hero {
+    padding: 44px 0 32px;
+  }
+
+  .lg-body {
+    padding-top: 28px;
+  }
+
+  .lg-toc {
+    padding: 18px 20px;
+  }
+
+  .lg-toc ol {
+    columns: 1;
+  }
+}

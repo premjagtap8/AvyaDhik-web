@@ -1,0 +1,430 @@
+/* ==========================================================
+   Navbar
+   - Header height is driven by ONE variable (--nav-h) so the logo,
+     mobile menu offset and backdrop can never drift out of sync.
+   - Glass blur lives on ::before, NOT on .navbar itself, because
+     backdrop-filter on an ancestor would trap position: fixed
+     children (the mobile backdrop) inside the header.
+   ========================================================== */
+
+.navbar {
+  --nav-h-base: 76px;
+  --nav-h: var(--nav-h-base);
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  isolation: isolate;                 /* own stacking context for the ::before layer */
+  border-bottom: 1px solid var(--grey-300);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Frosted-glass background layer */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--white);           /* fallback */
+  background: color-mix(in srgb, var(--white) 92%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+}
+
+/* Slightly more compact + shadow once the page is scrolled */
+.navbar.is-scrolled {
+  --nav-h: calc(var(--nav-h-base) - 8px);
+  box-shadow: 0 6px 24px rgba(11, 30, 54, 0.08);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--nav-h);
+  transition: height 0.25s ease;
+}
+
+/* Reset list defaults so we never depend on a global reset */
+.navbar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Logo ---------- */
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.navbar__logo-img {
+  height: calc(var(--nav-h) - 12px);
+  width: auto;
+  display: block;
+  transition: height 0.25s ease;
+}
+
+/* ---------- Desktop menu ---------- */
+.navbar__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 28px);
+}
+
+.navbar__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--charcoal);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 8px 0;
+  transition: color 0.2s ease;
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--teal);
+  transition: width 0.25s ease;
+}
+
+.navbar__link.active {
+  color: var(--teal);
+}
+
+.navbar__link.active::after {
+  width: 100%;
+}
+
+.navbar__cta {
+  display: inline-flex;
+  align-items: center;
+  background: var(--teal);
+  color: var(--white);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 10px 20px;
+  border-radius: 999px;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.navbar__cta.active {
+  background: var(--navy);
+}
+
+/* Hover effects only on devices that truly hover (no sticky hover on touch) */
+@media (hover: hover) {
+  .navbar__link:hover {
+    color: var(--teal);
+  }
+
+  .navbar__link:hover::after {
+    width: 100%;
+  }
+
+  .navbar__cta:hover {
+    background: var(--navy);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(11, 30, 54, 0.18);
+  }
+}
+
+/* Visible keyboard focus */
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* ---------- Dropdown ---------- */
+.navbar__dropdown {
+  position: relative;
+}
+
+.navbar__dropdown-btn {
+  gap: 6px;
+}
+
+.navbar__caret {
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+}
+
+.navbar__caret.is-open {
+  transform: rotate(180deg);
+}
+
+.navbar__submenu {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -16px;
+  min-width: 300px;
+  background: var(--white);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  /* visibility flips AFTER the fade-out so the menu isn't cut off */
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* Invisible bridge so the pointer can travel from button to menu
+   across the 14px gap without the hover state dropping */
+.navbar__submenu::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.navbar__submenu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+.navbar__sublink {
+  display: block;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--charcoal);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.navbar__sublink.active {
+  background: var(--support-blue);
+  color: var(--navy);
+}
+
+@media (hover: hover) {
+  .navbar__sublink:hover {
+    background: var(--support-blue);
+    color: var(--navy);
+  }
+}
+
+/* ---------- Hamburger (hidden on desktop) ---------- */
+.navbar__toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.navbar__toggle span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: var(--navy);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.navbar__toggle[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.navbar__toggle[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar__toggle[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Backdrop only exists on mobile */
+.navbar__backdrop {
+  display: none;
+}
+
+/* ---------- Small laptops / large tablets: tighten before collapsing ---------- */
+@media (max-width: 1100px) {
+  .navbar__link {
+    font-size: 0.9rem;
+  }
+
+  .navbar__cta {
+    font-size: 0.88rem;
+    padding: 9px 16px;
+  }
+}
+
+/* ---------- Tablet and mobile ---------- */
+@media (max-width: 900px) {
+  .navbar {
+    --nav-h-base: 68px;
+  }
+
+  .navbar__toggle {
+    display: flex;
+    margin-right: -8px;               /* optically aligns the icon with the page gutter */
+  }
+
+  /* Drawer */
+  .navbar__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - var(--nav-h));            /* fallback */
+    max-height: calc(100dvh - var(--nav-h));           /* accounts for mobile browser bars */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--white);
+    border-bottom: 1px solid var(--grey-300);
+    box-shadow: var(--shadow);
+    padding: 0 20px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .navbar__menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+  }
+
+  /* Dimmed page behind the drawer */
+  .navbar__backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--nav-h) 0 0 0;
+    z-index: -1;
+    background: rgba(11, 30, 54, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .navbar__backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease, visibility 0s;
+  }
+
+  .navbar__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .navbar__list > li {
+    border-bottom: 1px solid var(--grey-100);
+  }
+
+  .navbar__list > li:last-child {
+    border-bottom: none;
+    padding-top: 16px;
+  }
+
+  .navbar__link {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    padding: 16px 0;
+    font-size: 1rem;
+  }
+
+  .navbar__link::after {
+    display: none;
+  }
+
+  .navbar__cta {
+    display: flex;
+    justify-content: center;
+    padding: 14px 20px;
+  }
+
+  /* Submenu becomes an inline accordion */
+  .navbar__submenu {
+    position: static;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    opacity: 1;
+    transform: none;
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;               /* closed links must not be keyboard-focusable */
+    transition: max-height 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .navbar__submenu::before {
+    display: none;
+  }
+
+  .navbar__submenu.is-open {
+    max-height: 360px;
+    padding-bottom: 8px;
+    visibility: visible;
+    transition: max-height 0.3s ease, visibility 0s;
+  }
+
+  .navbar__sublink {
+    padding: 12px 14px;
+    background: var(--grey-100);
+    margin-bottom: 6px;
+  }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 480px) {
+  .navbar {
+    --nav-h-base: 64px;
+  }
+
+  .navbar__menu,
+  .navbar__menu.is-open {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ---------- Respect reduced-motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar *,
+  .navbar::before {
+    transition: none !important;
+  }
+}

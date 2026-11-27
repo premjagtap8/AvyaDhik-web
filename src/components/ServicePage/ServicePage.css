@@ -1,0 +1,492 @@
+/* ==========================================================
+   Service page
+   Mobile-first. Breakpoints: 600px, 768px, 961px
+   Uses the global brand variables (--teal, --navy, etc.)
+   ========================================================== */
+
+/* ---------- Page tokens and base ---------- */
+.sp {
+  --sp-header: 68px; /* height of your sticky navbar (mobile/tablet) */
+  --sp-jumpbar: 65px; /* height of the jump-link bar */
+  --sp-space: clamp(44px, 6vw, 80px);
+  --sp-gap: clamp(14px, 2vw, 24px);
+  --sp-pad: clamp(20px, 2.8vw, 32px);
+  --sp-radius: calc(var(--radius) + 8px);
+  --sp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sp *,
+.sp *::before,
+.sp *::after {
+  box-sizing: border-box;
+}
+
+.sp h1,
+.sp h2,
+.sp h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.sp h1 {
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem);
+  letter-spacing: -0.02em;
+}
+
+.sp h2 {
+  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.25rem);
+}
+
+.sp h3 {
+  font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.3rem);
+}
+
+.sp p {
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* :where() keeps this reset weak, so component classes can override it */
+.sp :where(ul[role='list']) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Hero ---------- */
+.sp-hero {
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 42%),
+    radial-gradient(circle at 90% 20%, color-mix(in srgb, var(--green) 14%, transparent), transparent 38%),
+    linear-gradient(180deg, var(--support-blue) 0%, var(--white) 100%);
+  padding: clamp(48px, 8vw, 96px) 0 clamp(32px, 5vw, 56px);
+  text-align: center;
+}
+
+/* Two classes beat the global .container, whatever the CSS load order */
+.container.sp-hero__inner {
+  max-width: 900px;
+}
+
+.sp .sp-eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin: 0 0 12px;
+}
+
+.sp .sp-hero h1 {
+  margin: 0 0 16px;
+}
+
+.sp .sp-hero__subtitle {
+  margin: 0 0 18px;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.sp .sp-hero__intro {
+  max-width: 68ch;
+  margin: 0 auto;
+  color: var(--grey-600);
+}
+
+/* ---------- Sticky jump bar ---------- */
+.sp-jump {
+  position: sticky;
+  top: var(--sp-header);
+  z-index: 20; /* keep this lower than your navbar's z-index */
+  height: var(--sp-jumpbar);
+  border-block: 1px solid var(--grey-300);
+  background: color-mix(in srgb, var(--white) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* One swipeable row: the bar never grows taller as links are added */
+.sp-jump__scroller {
+  position: relative; /* reference point for the active-chip position */
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+
+.sp-jump__scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.sp .sp-jump__list {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  margin: 0 auto; /* centred when it fits, scrollable when it does not */
+  padding: 9px 16px;
+}
+
+.sp-jump__list li {
+  scroll-snap-align: start;
+}
+
+.sp .sp-jump__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px; /* touch target */
+  padding: 0 18px;
+  border: 1px solid var(--grey-300);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sp .sp-jump__link[aria-current='location'] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* Focus ring sits inside the chip so the scroller cannot clip it */
+.sp .sp-jump__link:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
+}
+
+/* ---------- Sections ---------- */
+.sp-section {
+  padding: var(--sp-space) 0;
+  /* navbar + jump bar, so headings are never hidden behind them */
+  scroll-margin-top: calc(var(--sp-header) + var(--sp-jumpbar));
+}
+
+.sp-section:focus {
+  outline: none; /* focused by script only; it is not a control */
+}
+
+.sp-section--tint {
+  background: var(--grey-100);
+}
+
+.sp-head {
+  max-width: 780px;
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  text-align: center;
+}
+
+.sp .sp-head h2 {
+  margin: 0;
+}
+
+.sp .sp-head__heading {
+  margin: 12px 0 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.sp .sp-head__text {
+  margin: 12px 0 0;
+  color: var(--grey-600);
+}
+
+/* ---------- Simple list (tiles) ---------- */
+.sp .sp-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.sp-list li {
+  position: relative;
+  padding: 16px 18px 16px 52px;
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Check mark: round badge (::before) plus tick (::after) */
+.sp-list li::before,
+.sp-group__list li::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 20%, var(--white));
+}
+
+.sp-list li::after,
+.sp-group__list li::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 9px;
+  border: solid var(--navy);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.sp-list li::before {
+  left: 18px;
+  top: calc(16px + 0.75em - 10px); /* centred on the first line */
+}
+
+.sp-list li::after {
+  left: 25.5px;
+  top: calc(16px + 0.75em - 6px);
+}
+
+/* ---------- Groups (cards) ---------- */
+.sp-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-gap);
+}
+
+.sp-group {
+  position: relative;
+  overflow: clip; /* clips the accent bar without creating a scroll container */
+  padding: var(--sp-pad);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--sp-radius);
+  background: var(--white);
+  transition: transform 0.25s var(--sp-ease), border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.sp-group::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--teal), var(--green));
+}
+
+.sp-section--tint .sp-group {
+  box-shadow: var(--shadow);
+}
+
+.sp .sp-group h3 {
+  margin: 0 0 12px;
+}
+
+.sp .sp-group > p {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  color: var(--grey-600);
+}
+
+.sp .sp-group > :last-child {
+  margin-bottom: 0;
+}
+
+.sp .sp-group__list {
+  display: grid;
+  gap: 10px;
+}
+
+.sp-group__list li {
+  position: relative;
+  padding-left: 32px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sp-group__list li::before {
+  left: 0;
+  top: calc(0.75em - 10px);
+}
+
+.sp-group__list li::after {
+  left: 7.5px;
+  top: calc(0.75em - 6px);
+}
+
+/* ---------- Disclaimer / note ---------- */
+.sp .sp-note {
+  max-width: 960px;
+  margin: 32px auto 0;
+  padding: 18px 22px;
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--support-blue);
+  color: var(--charcoal, var(--navy));
+  font-size: 0.9rem;
+}
+
+/* ---------- CTA ---------- */
+.sp-cta {
+  padding: var(--sp-space) 0;
+  text-align: center;
+}
+
+.sp-cta__inner {
+  padding: clamp(36px, 6vw, 72px) clamp(22px, 5vw, 64px);
+  border-radius: calc(var(--sp-radius) + 8px);
+  background:
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--teal) 55%, transparent), transparent 55%),
+    var(--navy);
+}
+
+.sp .sp-cta h2 {
+  margin: 0 0 14px;
+  color: var(--white);
+}
+
+.sp .sp-cta p {
+  max-width: 56ch;
+  margin: 0 auto 28px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sp .sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%; /* full width on phones */
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 0.2s var(--sp-ease), box-shadow 0.2s ease;
+}
+
+.sp .sp-btn:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* ---------- 600px and up ---------- */
+@media (min-width: 600px) {
+  .sp .sp-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* An odd last item fills the row instead of leaving a gap */
+  .sp-list li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .sp .sp-btn {
+    width: auto;
+  }
+}
+
+/* ---------- 768px and up ---------- */
+@media (min-width: 768px) {
+  .sp-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* An odd last card fills the row, with its list in two columns */
+  .sp-group:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .sp .sp-group:last-child:nth-child(odd) .sp-group__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+}
+
+/* ---------- Desktop navbar height ---------- */
+@media (min-width: 961px) {
+  .sp {
+    --sp-header: 76px;
+  }
+}
+
+/* ---------- Hover: only on devices with a real pointer ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .sp .sp-jump__link:hover:not([aria-current]) {
+    border-color: var(--teal);
+    background: color-mix(in srgb, var(--teal) 10%, var(--white));
+  }
+
+  .sp-list li:hover {
+    border-color: var(--teal);
+    box-shadow: var(--shadow);
+  }
+
+  .sp-group:hover {
+    transform: translateY(-4px);
+    border-color: var(--teal);
+    box-shadow: var(--shadow);
+  }
+
+  .sp .sp-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+}
+
+/* Pressed state sits after hover so it wins on desktop too */
+.sp .sp-btn:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Motion ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sp-hero__inner > * {
+    animation: sp-rise 0.6s var(--sp-ease) both;
+  }
+
+  .sp-hero__inner > :nth-child(2) { animation-delay: 0.07s; }
+  .sp-hero__inner > :nth-child(3) { animation-delay: 0.14s; }
+  .sp-hero__inner > :nth-child(4) { animation-delay: 0.21s; }
+
+  /* Scroll reveal, CSS only. Unsupported browsers just show the content. */
+  @supports (animation-timeline: view()) {
+    .sp-reveal {
+      animation: sp-rise linear both;
+      animation-timeline: view(); /* must come after the shorthand */
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Animates "translate", leaving "transform" free for hover effects */
+@keyframes sp-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

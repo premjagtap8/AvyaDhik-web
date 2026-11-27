@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import './Navbar.css';
 
@@ -6,7 +6,7 @@ import './Navbar.css';
 // Source file: avyadhik-web/public/icon-512.png
 const LOGO_SRC = '/icon-512.png';
 
-// The four words shown under the logo
+// The four words shown under the brand name
 const TAGLINE = ['Care', 'Equipment', 'Technology', 'Wellbeing'];
 
 const serviceLinks = [
@@ -30,11 +30,15 @@ export default function Navbar() {
   const toggleRef = useRef(null);
   const location = useLocation();
 
-  // Close menus whenever the route changes
-  useEffect(() => {
+  const closeAll = useCallback(() => {
     setMenuOpen(false);
     setServicesOpen(false);
-  }, [location.pathname]);
+  }, []);
+
+  // Close menus whenever the route changes
+  useEffect(() => {
+    closeAll();
+  }, [location.pathname, closeAll]);
 
   // Close menus when clicking / tapping outside
   useEffect(() => {
@@ -66,7 +70,7 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [servicesOpen, menuOpen]);
 
-  // Add a shadow once the page is scrolled
+  // Compact the header + add a shadow once the page is scrolled
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -78,22 +82,25 @@ export default function Navbar() {
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_QUERY);
     const onChange = (e) => {
-      if (!e.matches) {
-        setMenuOpen(false);
-        setServicesOpen(false);
-      }
+      if (!e.matches) closeAll();
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
+  }, [closeAll]);
 
-  // Lock page scroll while the mobile menu is open
+  // Lock page scroll while the mobile menu is open.
+  // Padding replaces the scrollbar width so the page doesn't jump sideways.
   useEffect(() => {
     if (!menuOpen || !window.matchMedia(MOBILE_QUERY).matches) return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const { body, documentElement } = document;
+    const prevOverflow = body.style.overflow;
+    const prevPadding = body.style.paddingRight;
+    const scrollbar = window.innerWidth - documentElement.clientWidth;
+    body.style.overflow = 'hidden';
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
     return () => {
-      document.body.style.overflow = previous;
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPadding;
     };
   }, [menuOpen]);
 
@@ -107,6 +114,12 @@ export default function Navbar() {
     if (e.pointerType === 'mouse' && canHover()) setServicesOpen(false);
   };
 
+  // Desktop: close the dropdown when keyboard focus leaves it entirely
+  const handleDropdownBlur = (e) => {
+    if (!canHover()) return;
+    if (!e.currentTarget.contains(e.relatedTarget)) setServicesOpen(false);
+  };
+
   // A mouse click on desktop must not close a menu that hover just opened.
   // Keyboard activation (detail === 0) and touch still toggle normally.
   const handleServicesClick = (e) => {
@@ -117,6 +130,11 @@ export default function Navbar() {
     setServicesOpen((open) => !open);
   };
 
+  // Any link tapped inside the menu closes it (also covers re-clicking the current page)
+  const handleMenuClick = (e) => {
+    if (e.target.closest('a')) closeAll();
+  };
+
   const isServicesActive = location.pathname.startsWith('/services');
 
   return (
@@ -124,16 +142,20 @@ export default function Navbar() {
       ref={headerRef}
       className={`navbar${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}
     >
+      {/* Keyboard users can jump past the navigation */}
+      <a href="#main-content" className="navbar__skip">Skip to content</a>
+
       <div className="container navbar__inner">
         <Link to="/" className="navbar__logo" aria-label="AVYADHIK Healthcare Group home">
           {/*
-            Logo comes from public/icon-512.png (512x512 source). The width and
-            height attributes reserve space so the header never jumps while the
-            image loads; the displayed size is set in Navbar.css (--logo-h).
+            Logo from public/icon-512.png (512x512 source). width/height reserve
+            space so the header never jumps while loading; the displayed size is
+            set in Navbar.css (--logo-h). alt is empty because the link already
+            has an aria-label.
           */}
           <img
             src={LOGO_SRC}
-            alt="AVYADHIK Healthcare Group"
+            alt=""
             className="navbar__logo-img"
             width="512"
             height="512"
@@ -142,18 +164,14 @@ export default function Navbar() {
             fetchPriority="high"
           />
 
-          {/* Brand name, real text under the logo image */}
-          <span className="navbar__brand-name" aria-hidden="true">AVYADHIK</span>
-
-          {/*
-            Real text (not part of the PNG) so it is always sharp and readable.
-            The separators are drawn in CSS, so the markup stays clean.
-            It sits inside the link, so clicking it also goes Home.
-          */}
-          <span className="navbar__tagline" aria-hidden="true">
-            {TAGLINE.map((word) => (
-              <span key={word} className="navbar__tagline-item">{word}</span>
-            ))}
+          {/* Real text beside the logo, so it is always sharp and readable */}
+          <span className="navbar__brand" aria-hidden="true">
+            <span className="navbar__brand-name">AVYADHIK</span>
+            <span className="navbar__tagline">
+              {TAGLINE.map((word) => (
+                <span key={word} className="navbar__tagline-item">{word}</span>
+              ))}
+            </span>
           </span>
         </Link>
 
@@ -162,7 +180,7 @@ export default function Navbar() {
           type="button"
           className="navbar__toggle"
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label="Toggle navigation menu"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
           aria-controls="primary-menu"
         >
@@ -175,6 +193,7 @@ export default function Navbar() {
           id="primary-menu"
           aria-label="Primary"
           className={`navbar__menu ${menuOpen ? 'is-open' : ''}`}
+          onClick={handleMenuClick}
         >
           <ul className="navbar__list">
             <li>
@@ -189,6 +208,7 @@ export default function Navbar() {
               ref={dropdownRef}
               onPointerEnter={handlePointerEnter}
               onPointerLeave={handlePointerLeave}
+              onBlur={handleDropdownBlur}
             >
               <button
                 ref={dropdownBtnRef}
@@ -200,7 +220,7 @@ export default function Navbar() {
                 aria-controls="services-submenu"
               >
                 Our Services
-                <span className={`navbar__caret ${servicesOpen ? 'is-open' : ''}`} aria-hidden="true">▾</span>
+                <span className={`navbar__caret ${servicesOpen ? 'is-open' : ''}`} aria-hidden="true" />
               </button>
 
               <ul
@@ -218,8 +238,11 @@ export default function Navbar() {
             <li>
               <NavLink to="/trust-credibility" className="navbar__link">Trust &amp; Credibility</NavLink>
             </li>
-            <li>
-              <NavLink to="/contact" className="navbar__cta">Contact / Enquire</NavLink>
+            <li className="navbar__cta-item">
+              <NavLink to="/contact" className="navbar__cta">
+                Contact / Enquire
+                <span className="navbar__cta-arrow" aria-hidden="true">→</span>
+              </NavLink>
             </li>
           </ul>
         </nav>

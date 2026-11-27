@@ -1,29 +1,26 @@
 /* ==========================================================
    Navbar
-   - Header height is driven by ONE variable (--nav-h) so the logo,
-     mobile menu offset and backdrop can never drift out of sync.
+   - Header height is driven by ONE variable (--nav-h) so the mobile
+     menu offset and backdrop can never drift out of sync.
    - Glass blur lives on ::before, NOT on .navbar itself, because
      backdrop-filter on an ancestor would trap position: fixed
      children (the mobile backdrop) inside the header.
-   - The logo image sits above a real-text tagline
-     ("Care | Equipment | Technology | Wellbeing"). --tagline-space is the
-     room reserved for that row; --logo-h is the image height left over.
+   - Layout: compact horizontal lockup  [icon] AVYADHIK / tagline
+     on the left, links + pill CTA on the right.
+   - Breakpoints: >1100 full desktop | 901-1100 compact desktop
+     | <=900 tablet + mobile drawer | <=600 / <=380 small phones.
+     (900px must match MOBILE_QUERY in Navbar.jsx)
    ========================================================== */
 
 .navbar {
-  /* Header is tall enough for the logo image PLUS the name and tagline rows.
-     Before: 96px (image + tagline)  ->  After: 108px (image + name + tagline) */
-  --nav-h-base: 108px;
+  --nav-h-base: 80px;
   --nav-h: var(--nav-h-base);
-  /* Space reserved for the name row, tagline row and gaps. The logo image gets
-     whatever height is left, so everything always fits inside the header. */
-  --tagline-space: 54px;
-  --logo-h: calc(var(--nav-h) - var(--tagline-space));   /* 54px on desktop */
+  --logo-h: 48px;
 
   position: sticky;
   top: 0;
   z-index: 100;
-  isolation: isolate;                 /* own stacking context for the ::before layer */
+  isolation: isolate;                 /* own stacking context for ::before */
   border-bottom: 1px solid var(--grey-300);
   transition: box-shadow 0.25s ease;
 }
@@ -35,15 +32,15 @@
   inset: 0;
   z-index: -1;
   background: var(--white);           /* fallback */
-  background: color-mix(in srgb, var(--white) 92%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  backdrop-filter: saturate(180%) blur(12px);
+  background: color-mix(in srgb, var(--white) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
 }
 
-/* Shadow once scrolled. CHANGED: only shrinks by 6px (was 8px) so the logo
-   text never drops back to an unreadable size while scrolling. */
+/* Compact header + soft shadow once the page is scrolled */
 .navbar.is-scrolled {
-  --nav-h: calc(var(--nav-h-base) - 6px);
+  --nav-h: calc(var(--nav-h-base) - 12px);
+  --logo-h: 40px;
   box-shadow: 0 6px 24px rgba(11, 30, 54, 0.08);
 }
 
@@ -63,40 +60,78 @@
   padding: 0;
 }
 
-/* ---------- Logo ---------- */
+/* ---------- Skip link (visible on keyboard focus only) ---------- */
+.navbar__skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 16px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.navbar__skip:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------- Logo lockup ---------- */
 .navbar__logo {
   display: flex;
-  flex-direction: column;             /* image on top, tagline underneath */
-  align-items: center;                /* centre the tagline under the logo; use flex-start to left-align */
-  justify-content: center;
-  gap: 4px;
+  align-items: center;                /* icon beside the text block */
+  gap: 12px;
   flex-shrink: 0;
+  min-width: 0;
   text-decoration: none;
 }
 
-/* ---------- Brand name under the logo image ---------- */
+.navbar__logo-img {
+  height: var(--logo-h);
+  width: auto;
+  aspect-ratio: 1 / 1;                /* icon-512.png is square; reserve space before load */
+  max-width: none;                    /* a global `img { max-width:100% }` can't squash it */
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  transition: height 0.25s ease;
+}
+
+.navbar__brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
 .navbar__brand-name {
   font-family: var(--font-heading, var(--font-body));
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: 0.1em;
-  line-height: 1.1;
+  line-height: 1;
   color: var(--navy);
   white-space: nowrap;
 }
 
-/* ---------- Tagline under the name: Care | Equipment | Technology | Wellbeing ---------- */
+/* Care | Equipment | Technology | Wellbeing */
 .navbar__tagline {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;                  /* the four words must stay on one line */
   white-space: nowrap;
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.2;
-  color: var(--navy);
+  color: var(--charcoal);
 }
 
 .navbar__tagline-item {
@@ -114,23 +149,11 @@
   opacity: 0.8;
 }
 
-.navbar__logo-img {
-  height: var(--logo-h);              /* size comes from the shared variable */
-  width: auto;                        /* keeps the square icon proportional */
-  aspect-ratio: 1 / 1;                /* icon-512.png is square; reserve space before load */
-  max-width: none;                    /* a global `img { max-width:100% }` can't squash it */
-  display: block;
-  object-fit: contain;
-  /* crisper downscaling from the 512px source */
-  image-rendering: -webkit-optimize-contrast;
-  transition: height 0.25s ease;
-}
-
 /* ---------- Desktop menu ---------- */
 .navbar__list {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2.2vw, 28px);
+  gap: clamp(16px, 2.2vw, 32px);
 }
 
 .navbar__link {
@@ -170,9 +193,11 @@
   width: 100%;
 }
 
+/* Pill call-to-action */
 .navbar__cta {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   background: var(--teal);
   color: var(--white);
   font-size: 0.92rem;
@@ -186,6 +211,11 @@
 
 .navbar__cta.active {
   background: var(--navy);
+}
+
+.navbar__cta-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
 }
 
 /* Hover effects only on devices that truly hover (no sticky hover on touch) */
@@ -203,6 +233,10 @@
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(11, 30, 54, 0.18);
   }
+
+  .navbar__cta:hover .navbar__cta-arrow {
+    transform: translateX(3px);
+  }
 }
 
 /* Visible keyboard focus */
@@ -219,23 +253,30 @@
 }
 
 .navbar__dropdown-btn {
-  gap: 6px;
+  gap: 8px;
 }
 
+/* CSS chevron: crisper than a text glyph and inherits the link colour */
 .navbar__caret {
-  font-size: 0.8rem;
-  transition: transform 0.2s ease;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease, margin 0.2s ease;
 }
 
 .navbar__caret.is-open {
-  transform: rotate(180deg);
+  margin-top: 3px;
+  transform: rotate(225deg);
 }
 
 .navbar__submenu {
   position: absolute;
   top: calc(100% + 14px);
   left: -16px;
-  min-width: 300px;
+  min-width: 320px;
   background: var(--white);
   border: 1px solid var(--grey-300);
   border-radius: var(--radius);
@@ -249,7 +290,7 @@
 }
 
 /* Invisible bridge so the pointer can travel from button to menu
-   across the 14px gap without the hover state dropping */
+   across the gap without the hover state dropping */
 .navbar__submenu::before {
   content: '';
   position: absolute;
@@ -330,8 +371,13 @@
   display: none;
 }
 
-/* ---------- Small laptops / large tablets: tighten before collapsing ---------- */
-@media (max-width: 1100px) {
+/* ---------- Compact desktop (901-1100px): tighten, drop the tagline ----------
+   Logo + five menu items would not fit beside a 230px tagline. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .navbar__tagline {
+    display: none;
+  }
+
   .navbar__link {
     font-size: 0.9rem;
   }
@@ -342,11 +388,16 @@
   }
 }
 
-/* ---------- Tablet and mobile ---------- */
+/* ---------- Tablet and mobile: drawer navigation ---------- */
 @media (max-width: 900px) {
   .navbar {
-    --nav-h-base: 92px;
-    --tagline-space: 50px;            /* logo image = 42px, name + tagline below it */
+    --nav-h-base: 72px;
+    --logo-h: 42px;
+  }
+
+  .navbar.is-scrolled {
+    --nav-h: calc(var(--nav-h-base) - 8px);
+    --logo-h: 38px;
   }
 
   .navbar__toggle {
@@ -367,7 +418,7 @@
     background: var(--white);
     border-bottom: 1px solid var(--grey-300);
     box-shadow: var(--shadow);
-    padding: 0 20px;
+    padding: 0 24px;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
@@ -378,7 +429,7 @@
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
-    padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 24px calc(24px + env(safe-area-inset-bottom, 0px));
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
   }
 
@@ -410,17 +461,18 @@
     border-bottom: 1px solid var(--grey-100);
   }
 
-  .navbar__list > li:last-child {
+  .navbar__list > li.navbar__cta-item {
     border-bottom: none;
-    padding-top: 16px;
+    padding-top: 20px;
   }
 
+  /* 52px+ rows: comfortable touch targets */
   .navbar__link {
     display: flex;
     width: 100%;
     justify-content: space-between;
     padding: 16px 0;
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 
   .navbar__link::after {
@@ -430,7 +482,8 @@
   .navbar__cta {
     display: flex;
     justify-content: center;
-    padding: 14px 20px;
+    padding: 15px 20px;
+    font-size: 1rem;
   }
 
   /* Submenu becomes an inline accordion */
@@ -455,44 +508,54 @@
 
   .navbar__submenu.is-open {
     max-height: 360px;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
     visibility: visible;
     transition: max-height 0.3s ease, visibility 0s;
   }
 
   .navbar__sublink {
-    padding: 12px 14px;
+    padding: 14px;
     background: var(--grey-100);
     margin-bottom: 6px;
   }
 }
 
-/* ---------- Small phones ---------- */
-@media (max-width: 480px) {
+/* ---------- Phones (<=600px): drop the tagline, keep the brand name ---------- */
+@media (max-width: 600px) {
   .navbar {
-    --nav-h-base: 88px;
-    --tagline-space: 48px;            /* logo image = 40px */
+    --nav-h-base: 64px;
+    --logo-h: 38px;
+  }
+
+  .navbar.is-scrolled {
+    --nav-h: calc(var(--nav-h-base) - 6px);
+    --logo-h: 34px;
+  }
+
+  .navbar__logo {
+    gap: 10px;
   }
 
   .navbar__brand-name {
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
+    font-size: 1.05rem;
   }
 
-  /* Smaller text so all four words fit beside the hamburger on 360px phones */
   .navbar__tagline {
-    font-size: 0.62rem;
-    letter-spacing: 0;
-  }
-
-  .navbar__tagline-item + .navbar__tagline-item::before {
-    margin: 0 0.4em;
+    display: none;
   }
 
   .navbar__menu,
   .navbar__menu.is-open {
     padding-left: 16px;
     padding-right: 16px;
+  }
+}
+
+/* ---------- Very small phones (<=380px) ---------- */
+@media (max-width: 380px) {
+  .navbar__brand-name {
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
   }
 }
 

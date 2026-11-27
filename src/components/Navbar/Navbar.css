@@ -5,19 +5,20 @@
    - Glass blur lives on ::before, NOT on .navbar itself, because
      backdrop-filter on an ancestor would trap position: fixed
      children (the mobile backdrop) inside the header.
-   - The logo PNG has the "Care | Equipment | Technology | Wellbeing"
-     line baked into it, so that line is only readable when the logo
-     is rendered large. --logo-h controls that size.
+   - The logo image sits above a real-text tagline
+     ("Care | Equipment | Technology | Wellbeing"). --tagline-space is the
+     room reserved for that row; --logo-h is the image height left over.
    ========================================================== */
 
 .navbar {
-  /* CHANGED: taller header so the logo (and the 4 words under it) can be bigger.
-     Before: 76px  ->  After: 108px */
+  /* Header is tall enough for the logo image PLUS the name and tagline rows.
+     Before: 96px (image + tagline)  ->  After: 108px (image + name + tagline) */
   --nav-h-base: 108px;
   --nav-h: var(--nav-h-base);
-  /* CHANGED: logo now fills almost the whole header height.
-     Before: nav height - 12px (64px)  ->  After: nav height - 10px (98px) */
-  --logo-h: calc(var(--nav-h) - 10px);
+  /* Space reserved for the name row, tagline row and gaps. The logo image gets
+     whatever height is left, so everything always fits inside the header. */
+  --tagline-space: 54px;
+  --logo-h: calc(var(--nav-h) - var(--tagline-space));   /* 54px on desktop */
 
   position: sticky;
   top: 0;
@@ -65,17 +66,62 @@
 /* ---------- Logo ---------- */
 .navbar__logo {
   display: flex;
-  align-items: center;
+  flex-direction: column;             /* image on top, tagline underneath */
+  align-items: center;                /* centre the tagline under the logo; use flex-start to left-align */
+  justify-content: center;
+  gap: 4px;
   flex-shrink: 0;
+  text-decoration: none;
+}
+
+/* ---------- Brand name under the logo image ---------- */
+.navbar__brand-name {
+  font-family: var(--font-heading, var(--font-body));
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+/* ---------- Tagline under the name: Care | Equipment | Technology | Wellbeing ---------- */
+.navbar__tagline {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;                  /* the four words must stay on one line */
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.navbar__tagline-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Teal "|" separator between words (decorative, so done in CSS) */
+.navbar__tagline-item + .navbar__tagline-item::before {
+  content: '';
+  width: 1px;
+  height: 0.85em;
+  margin: 0 0.55em;
+  background: var(--teal);
+  opacity: 0.8;
 }
 
 .navbar__logo-img {
-  height: var(--logo-h);              /* CHANGED: uses the shared variable */
-  width: auto;
-  max-width: none;                    /* CHANGED: a global `img { max-width:100% }` can't squash it */
+  height: var(--logo-h);              /* size comes from the shared variable */
+  width: auto;                        /* keeps the square icon proportional */
+  aspect-ratio: 1 / 1;                /* icon-512.png is square; reserve space before load */
+  max-width: none;                    /* a global `img { max-width:100% }` can't squash it */
   display: block;
   object-fit: contain;
-  /* CHANGED: crisper downscaling so tiny text stays sharp */
+  /* crisper downscaling from the 512px source */
   image-rendering: -webkit-optimize-contrast;
   transition: height 0.25s ease;
 }
@@ -299,8 +345,8 @@
 /* ---------- Tablet and mobile ---------- */
 @media (max-width: 900px) {
   .navbar {
-    /* CHANGED: was 68px. Taller so the logo tagline stays legible on tablets. */
-    --nav-h-base: 88px;
+    --nav-h-base: 92px;
+    --tagline-space: 50px;            /* logo image = 42px, name + tagline below it */
   }
 
   .navbar__toggle {
@@ -424,8 +470,23 @@
 /* ---------- Small phones ---------- */
 @media (max-width: 480px) {
   .navbar {
-    /* CHANGED: was 64px. */
-    --nav-h-base: 80px;
+    --nav-h-base: 88px;
+    --tagline-space: 48px;            /* logo image = 40px */
+  }
+
+  .navbar__brand-name {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* Smaller text so all four words fit beside the hamburger on 360px phones */
+  .navbar__tagline {
+    font-size: 0.62rem;
+    letter-spacing: 0;
+  }
+
+  .navbar__tagline-item + .navbar__tagline-item::before {
+    margin: 0 0.4em;
   }
 
   .navbar__menu,

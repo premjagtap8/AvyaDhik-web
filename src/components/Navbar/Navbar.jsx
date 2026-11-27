@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import logo from '../../assets/AVYADHIK_Logo_High_Resolution.png';
 import './Navbar.css';
+
+// Files in /public are served from the site root, so no import is needed.
+// Source file: avyadhik-web/public/icon-512.png
+const LOGO_SRC = '/icon-512.png';
+
+// The four words shown under the logo
+const TAGLINE = ['Care', 'Equipment', 'Technology', 'Wellbeing'];
 
 const serviceLinks = [
   { label: 'Hospital & Healthcare Services', to: '/services/hospital-healthcare' },
@@ -121,19 +127,34 @@ export default function Navbar() {
       <div className="container navbar__inner">
         <Link to="/" className="navbar__logo" aria-label="AVYADHIK Healthcare Group home">
           {/*
-            The "Care | Equipment | Technology | Wellbeing" line is part of the
-            PNG itself, so it can only be made readable by rendering the logo
-            larger. Size is controlled in Navbar.css (.navbar__logo-img).
-            eager + high priority = the logo is never lazy / blurry on first paint.
+            Logo comes from public/icon-512.png (512x512 source). The width and
+            height attributes reserve space so the header never jumps while the
+            image loads; the displayed size is set in Navbar.css (--logo-h).
           */}
           <img
-            src={logo}
-            alt="AVYADHIK Healthcare Group - Care, Equipment, Technology, Wellbeing"
+            src={LOGO_SRC}
+            alt="AVYADHIK Healthcare Group"
             className="navbar__logo-img"
+            width="512"
+            height="512"
             decoding="async"
             loading="eager"
             fetchPriority="high"
           />
+
+          {/* Brand name, real text under the logo image */}
+          <span className="navbar__brand-name" aria-hidden="true">AVYADHIK</span>
+
+          {/*
+            Real text (not part of the PNG) so it is always sharp and readable.
+            The separators are drawn in CSS, so the markup stays clean.
+            It sits inside the link, so clicking it also goes Home.
+          */}
+          <span className="navbar__tagline" aria-hidden="true">
+            {TAGLINE.map((word) => (
+              <span key={word} className="navbar__tagline-item">{word}</span>
+            ))}
+          </span>
         </Link>
 
         <button

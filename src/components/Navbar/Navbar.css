@@ -1,46 +1,55 @@
 /* ==========================================================
    Navbar
-   - Header height is driven by ONE variable (--nav-h) so the mobile
-     menu offset and backdrop can never drift out of sync.
-   - Glass blur lives on ::before, NOT on .navbar itself, because
-     backdrop-filter on an ancestor would trap position: fixed
-     children (the mobile backdrop) inside the header.
-   - Layout: compact horizontal lockup  [icon] AVYADHIK / tagline
-     on the left, links + pill CTA on the right.
-   - Breakpoints: >1100 full desktop | 901-1100 compact desktop
+   - Desktop proportions are measured from the reference mockup,
+     which is 612 units wide. Every size is "units x --u", so the
+     whole bar scales together. --u is the only desktop scale knob.
+   - Layout: [icon] AVYADHIK / Healthcare Group pinned to the LEFT edge,
+     nav links CENTRED in the bar, "Enquire Now" button on the RIGHT. The bar is full
+     width and uses the page container edges (--nav-container).
+   - Breakpoints: >1070 full size (centred) | 901-1070 fluid scale
      | <=900 tablet + mobile drawer | <=600 / <=380 small phones.
      (900px must match MOBILE_QUERY in Navbar.jsx)
+   - Desktop matches the reference: slimmer bar, smaller links,
+     compact button with envelope icon, Home highlighted in teal.
    ========================================================== */
 
 .navbar {
-  --nav-h-base: 80px;
+  --u: clamp(1.5px, calc(100vw / 612), 1.75px); /* 1 mockup unit */
+  /* Alignment with the page content: the logo's left edge and the button's
+     right edge line up with the hero text / hero image edges.
+     Set --nav-container to the same max-width your page sections use. */
+  --nav-container: var(--container-max, 1660px);
+  --nav-h-base: calc(50 * var(--u));            /* was 74u: reference bar is much slimmer */
   --nav-h: var(--nav-h-base);
-  --logo-h: 48px;
+  --logo-h: calc(30 * var(--u));                /* was 34u */
+  --nav-pad-min: calc(30 * var(--u));           /* smallest edge -> logo / button -> edge gap */
+  --nav-gutter: 16px;                           /* drawer side padding */
+  --nav-navy: #0b1f4d;
+  --nav-link: #1f2d4d;
+  --nav-teal: #0f826a;                          /* "Healthcare Group" + active link */
+  --nav-btn: #0c8a77;                           /* reference button is a slightly brighter teal */
+  --nav-btn-dark: #086f60;
 
   position: sticky;
   top: 0;
   z-index: 100;
   isolation: isolate;                 /* own stacking context for ::before */
-  border-bottom: 1px solid var(--grey-300);
-  transition: box-shadow 0.25s ease;
+  transition: box-shadow 0.25s ease;  /* no border: the mockup has none */
 }
 
-/* Frosted-glass background layer */
+/* Solid white background layer */
 .navbar::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--white);           /* fallback */
-  background: color-mix(in srgb, var(--white) 88%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  background: var(--white, #ffffff);
 }
 
 /* Compact header + soft shadow once the page is scrolled */
 .navbar.is-scrolled {
-  --nav-h: calc(var(--nav-h-base) - 12px);
-  --logo-h: 40px;
+  --nav-h: calc(var(--nav-h-base) - 6 * var(--u));
+  --logo-h: calc(27 * var(--u));
   box-shadow: 0 6px 24px rgba(11, 30, 54, 0.08);
 }
 
@@ -48,13 +57,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
+  width: 100%;
+  max-width: none;                    /* was 612u + margin:auto, which floated the logo toward the centre */
   height: var(--nav-h);
+  margin: 0;
+  /* Full-width bar; side padding grows on wide screens so the logo sits on the
+     same left edge as the page content (and the button on the right edge). */
+  padding: 0 max(var(--nav-pad-min), calc((100% - var(--nav-container)) / 2));
+  box-sizing: border-box;
+  position: relative;                 /* positioning context for the centred link list */
   transition: height 0.25s ease;
 }
 
 /* Reset list defaults so we never depend on a global reset */
-.navbar ul {
+.navbar :where(ul) {                  /* low specificity, so .navbar__submenu padding still applies */
   list-style: none;
   margin: 0;
   padding: 0;
@@ -67,8 +84,8 @@
   left: 8px;
   z-index: 10;
   padding: 10px 16px;
-  background: var(--navy);
-  color: var(--white);
+  background: var(--nav-navy);
+  color: var(--white, #ffffff);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -85,7 +102,7 @@
 .navbar__logo {
   display: flex;
   align-items: center;                /* icon beside the text block */
-  gap: 12px;
+  gap: calc(7.5 * var(--u));          /* was 5u: reference has a clear gap icon -> text */
   flex-shrink: 0;
   min-width: 0;
   text-decoration: none;
@@ -106,66 +123,63 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
+  gap: calc(2 * var(--u));            /* tight two-line lockup */
   min-width: 0;
 }
 
 .navbar__brand-name {
-  font-family: var(--font-heading, var(--font-body));
-  font-size: 1.2rem;
+  font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
+  font-size: calc(16.2 * var(--u));
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: -0.015em;
   line-height: 1;
-  color: var(--navy);
+  color: var(--nav-navy);
   white-space: nowrap;
 }
 
-/* Care | Equipment | Technology | Wellbeing */
-.navbar__tagline {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;                  /* the four words must stay on one line */
+.navbar__brand-sub {
+  font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
+  font-size: calc(9.6 * var(--u));    /* same overall width as the name */
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  color: var(--nav-teal);
   white-space: nowrap;
-  font-family: var(--font-body);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  color: var(--charcoal);
-}
-
-.navbar__tagline-item {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Teal "|" separator between words (decorative, so done in CSS) */
-.navbar__tagline-item + .navbar__tagline-item::before {
-  content: '';
-  width: 1px;
-  height: 0.85em;
-  margin: 0 0.55em;
-  background: var(--teal);
-  opacity: 0.8;
 }
 
 /* ---------- Desktop menu ---------- */
+.navbar__menu {
+  display: flex;
+  align-items: center;
+  margin-left: auto;                  /* button sits on the right edge; links are centred (see .navbar__list) */
+}
+
 .navbar__list {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2.2vw, 32px);
+  gap: calc(15 * var(--u));
+  /* Centre the links in the middle of the whole bar (not just the space left
+     between logo and button). Absolute + 50% keeps them centred even though
+     the logo and button have different widths. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .navbar__link {
   position: relative;
   display: inline-flex;
   align-items: center;
+  margin: 0;
   background: none;
   border: none;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--charcoal);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: calc(7.5 * var(--u));    /* was 8.85u: links were too large vs the reference */
+  font-weight: 600;
+  line-height: 1.25;                  /* same box for <a> and <button> */
+  letter-spacing: normal;
+  color: var(--nav-link);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -173,76 +187,60 @@
   transition: color 0.2s ease;
 }
 
-.navbar__link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--teal);
-  transition: width 0.25s ease;
-}
-
+/* Active page link is teal (reference shows "Home" highlighted).
+   The old rule forced it back to navy on desktop, so it never showed. */
 .navbar__link.active {
-  color: var(--teal);
+  color: var(--nav-teal);
 }
 
-.navbar__link.active::after {
-  width: 100%;
-}
-
-/* Pill call-to-action */
+/* Call-to-action button */
 .navbar__cta {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  background: var(--teal);
-  color: var(--white);
-  font-size: 0.92rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: calc(4.5 * var(--u));
+  box-sizing: border-box;
+  min-width: calc(75 * var(--u));     /* was 93u */
+  height: calc(21 * var(--u));        /* was 30u */
+  padding: 0 calc(8 * var(--u));
+  background: var(--nav-btn);
+  color: #ffffff;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: calc(7.2 * var(--u));    /* was 8.2u */
+  font-weight: 700;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  padding: 10px 20px;
-  border-radius: 999px;
+  border-radius: calc(8 * var(--u));
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.navbar__cta.active {
-  background: var(--navy);
-}
-
-.navbar__cta-arrow {
-  display: inline-block;
-  transition: transform 0.2s ease;
+.navbar__cta-icon {
+  flex-shrink: 0;
+  width: calc(8.5 * var(--u));
+  height: calc(8.5 * var(--u));
 }
 
 /* Hover effects only on devices that truly hover (no sticky hover on touch) */
 @media (hover: hover) {
-  .navbar__link:hover {
-    color: var(--teal);
-  }
-
-  .navbar__link:hover::after {
-    width: 100%;
+  .navbar__link:hover,
+  .navbar__link.active:hover {
+    color: var(--nav-teal);
   }
 
   .navbar__cta:hover {
-    background: var(--navy);
+    background: var(--nav-btn-dark);
+    color: #ffffff;
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(11, 30, 54, 0.18);
-  }
-
-  .navbar__cta:hover .navbar__cta-arrow {
-    transform: translateX(3px);
   }
 }
 
 /* Visible keyboard focus */
 .navbar a:focus-visible,
 .navbar button:focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--nav-teal);
   outline-offset: 4px;
   border-radius: 6px;
 }
@@ -253,22 +251,23 @@
 }
 
 .navbar__dropdown-btn {
-  gap: 8px;
+  gap: calc(4 * var(--u));
 }
 
 /* CSS chevron: crisper than a text glyph and inherits the link colour */
 .navbar__caret {
-  width: 7px;
-  height: 7px;
-  margin-top: -3px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
+  box-sizing: border-box;
+  width: calc(3.6 * var(--u));
+  height: calc(3.6 * var(--u));
+  margin-top: calc(-1.6 * var(--u));
+  border-right: calc(1.1 * var(--u)) solid currentColor;
+  border-bottom: calc(1.1 * var(--u)) solid currentColor;
   transform: rotate(45deg);
   transition: transform 0.2s ease, margin 0.2s ease;
 }
 
 .navbar__caret.is-open {
-  margin-top: 3px;
+  margin-top: calc(1.6 * var(--u));
   transform: rotate(225deg);
 }
 
@@ -277,10 +276,10 @@
   top: calc(100% + 14px);
   left: -16px;
   min-width: 320px;
-  background: var(--white);
-  border: 1px solid var(--grey-300);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  background: var(--white, #ffffff);
+  border: 1px solid var(--grey-300, #dde3ea);
+  border-radius: var(--radius, 12px);
+  box-shadow: var(--shadow, 0 12px 32px rgba(11, 30, 54, 0.12));
   padding: 8px;
   opacity: 0;
   visibility: hidden;
@@ -310,23 +309,24 @@
 .navbar__sublink {
   display: block;
   padding: 12px 14px;
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
   font-size: 0.92rem;
   font-weight: 500;
-  color: var(--charcoal);
+  color: var(--nav-navy);
   text-decoration: none;
   border-radius: 8px;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .navbar__sublink.active {
-  background: var(--support-blue);
-  color: var(--navy);
+  background: var(--support-blue, #eaf3fb);
+  color: var(--nav-navy);
 }
 
 @media (hover: hover) {
   .navbar__sublink:hover {
-    background: var(--support-blue);
-    color: var(--navy);
+    background: var(--support-blue, #eaf3fb);
+    color: var(--nav-navy);
   }
 }
 
@@ -349,7 +349,7 @@
   display: block;
   height: 2px;
   width: 100%;
-  background: var(--navy);
+  background: var(--nav-navy);
   border-radius: 2px;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
@@ -371,33 +371,31 @@
   display: none;
 }
 
-/* ---------- Compact desktop (901-1100px): tighten, drop the tagline ----------
-   Logo + five menu items would not fit beside a 230px tagline. */
-@media (min-width: 901px) and (max-width: 1100px) {
-  .navbar__tagline {
-    display: none;
-  }
-
-  .navbar__link {
-    font-size: 0.9rem;
-  }
-
-  .navbar__cta {
-    font-size: 0.88rem;
-    padding: 9px 16px;
-  }
-}
-
 /* ---------- Tablet and mobile: drawer navigation ---------- */
 @media (max-width: 900px) {
   .navbar {
-    --nav-h-base: 72px;
-    --logo-h: 42px;
+    --u: 1.4px;                       /* fixed scale for logo + button */
+    --nav-h-base: 76px;
+    --logo-h: calc(34 * var(--u));    /* keep the original mobile logo size */
+    border-bottom: 1px solid var(--grey-300, #dde3ea);
   }
 
   .navbar.is-scrolled {
     --nav-h: calc(var(--nav-h-base) - 8px);
-    --logo-h: 38px;
+    --logo-h: calc(31 * var(--u));
+  }
+
+  .navbar__inner {
+    max-width: none;
+    padding: 0 var(--nav-gutter);
+  }
+
+  .navbar__logo {
+    gap: calc(5 * var(--u));
+  }
+
+  .navbar__brand-name {
+    font-size: calc(16.7 * var(--u));
   }
 
   .navbar__toggle {
@@ -407,6 +405,8 @@
 
   /* Drawer */
   .navbar__menu {
+    display: block;
+    margin: 0;
     position: absolute;
     top: 100%;
     left: 0;
@@ -415,10 +415,10 @@
     max-height: calc(100dvh - var(--nav-h));           /* accounts for mobile browser bars */
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--white);
-    border-bottom: 1px solid var(--grey-300);
-    box-shadow: var(--shadow);
-    padding: 0 24px;
+    background: var(--white, #ffffff);
+    border-bottom: 1px solid var(--grey-300, #dde3ea);
+    box-shadow: var(--shadow, 0 12px 32px rgba(11, 30, 54, 0.12));
+    padding: 0 var(--nav-gutter);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
@@ -429,7 +429,7 @@
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
-    padding: 8px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+    padding: 8px var(--nav-gutter) calc(24px + env(safe-area-inset-bottom, 0px));
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
   }
 
@@ -452,18 +452,15 @@
   }
 
   .navbar__list {
+    position: static;                 /* undo the desktop centring */
+    transform: none;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
 
   .navbar__list > li {
-    border-bottom: 1px solid var(--grey-100);
-  }
-
-  .navbar__list > li.navbar__cta-item {
-    border-bottom: none;
-    padding-top: 20px;
+    border-bottom: 1px solid var(--grey-100, #f1f4f7);
   }
 
   /* 52px+ rows: comfortable touch targets */
@@ -475,15 +472,20 @@
     font-size: 1.05rem;
   }
 
-  .navbar__link::after {
-    display: none;
+  .navbar__caret {
+    width: 7px;
+    height: 7px;
+    border-width: 0 2px 2px 0;
   }
 
   .navbar__cta {
     display: flex;
-    justify-content: center;
+    height: auto;
+    min-height: 52px;
+    margin-top: 20px;
     padding: 15px 20px;
     font-size: 1rem;
+    border-radius: 12px;
   }
 
   /* Submenu becomes an inline accordion */
@@ -506,6 +508,11 @@
     display: none;
   }
 
+  .navbar__cta-icon {
+    width: 18px;
+    height: 18px;
+  }
+
   .navbar__submenu.is-open {
     max-height: 360px;
     padding-bottom: 10px;
@@ -515,47 +522,27 @@
 
   .navbar__sublink {
     padding: 14px;
-    background: var(--grey-100);
+    background: var(--grey-100, #f1f4f7);
     margin-bottom: 6px;
   }
 }
 
-/* ---------- Phones (<=600px): drop the tagline, keep the brand name ---------- */
+/* ---------- Phones (<=600px) ---------- */
 @media (max-width: 600px) {
   .navbar {
-    --nav-h-base: 64px;
-    --logo-h: 38px;
+    --u: 1.2px;
+    --nav-h-base: 66px;
   }
 
   .navbar.is-scrolled {
     --nav-h: calc(var(--nav-h-base) - 6px);
-    --logo-h: 34px;
-  }
-
-  .navbar__logo {
-    gap: 10px;
-  }
-
-  .navbar__brand-name {
-    font-size: 1.05rem;
-  }
-
-  .navbar__tagline {
-    display: none;
-  }
-
-  .navbar__menu,
-  .navbar__menu.is-open {
-    padding-left: 16px;
-    padding-right: 16px;
   }
 }
 
 /* ---------- Very small phones (<=380px) ---------- */
 @media (max-width: 380px) {
-  .navbar__brand-name {
-    font-size: 0.95rem;
-    letter-spacing: 0.08em;
+  .navbar {
+    --u: 1.08px;
   }
 }
 

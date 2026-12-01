@@ -1,16 +1,29 @@
 /* ==========================================================
    About page
-   Mobile-first. Breakpoints: 600px (tablet), 1024px (desktop)
-   Uses the global brand variables (--teal, --navy, etc.)
+   - Proportions are measured from the reference mockup.
+     Every desktop size is "mockup pixels x --a", so the page
+     scales together and stays in step with the Navbar.
+   - The hero is full width and sized from the viewport instead.
+   - Breakpoints: >760 side-by-side layout (scales with the screen)
+     | <=900 portrait stacked hero | <=760 single column | <=480 phones.
    ========================================================== */
 
-/* ---------- Page tokens and base ---------- */
 .about {
-  --about-space: clamp(48px, 7vw, 96px);
-  --about-gap: clamp(16px, 2.2vw, 24px);
-  --about-pad: clamp(22px, 3vw, 36px);
-  --about-radius: calc(var(--radius) + 8px);
-  --about-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* 1 mockup pixel. The reference fills ~94% of the screen width, so
+     the scale follows the viewport up to --a-max (1440px wide). Above
+     that the page stays centred. Raise --a-max to scale further. */
+  --a-max: 3.04px;                                  /* CHANGED: was 2.261px */
+  --a: clamp(1.6px, calc(100vw / 473.6), var(--a-max));
+  --about-page: calc(473.6 * var(--a));             /* content width */
+  --about-navy: #0b1f4d;
+  --about-text: #34415c;
+  --about-teal: #0f826a;
+  --about-border: #e8eef3;
+
+  display: block;
+  background: #ffffff;
+  color: var(--about-text);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
 }
 
 .about *,
@@ -19,504 +32,367 @@
   box-sizing: border-box;
 }
 
-.about h1,
-.about h2,
-.about h3 {
-  line-height: 1.2;
-  text-wrap: balance; /* even line lengths in headings */
-  overflow-wrap: break-word;
-}
-
-.about h1 {
-  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
-  letter-spacing: -0.02em;
-}
-
-.about h2 {
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.35rem);
-}
-
-.about h3 {
-  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
-}
-
-.about p {
-  line-height: 1.7;
-  text-wrap: pretty; /* avoids single-word last lines */
-}
-
-/* Reset for lists used as layout containers */
-.about :where(ul[role='list']) { /* :where() keeps specificity low */
-  list-style: none;
+/* Reset, so global heading / list styles don't shift the layout */
+.about :where(h1, h2, h3, p, ul) {
   margin: 0;
   padding: 0;
 }
 
-/* ---------- Shared ---------- */
-#about-portfolio {
-  scroll-margin-top: 80px; /* set to your sticky header height */
+.about :where(ul) {
+  list-style: none;
 }
 
-.about-section {
-  padding: var(--about-space) 0;
+.about__container {
+  width: 100%;
+  max-width: var(--about-page);
+  margin: 0 auto;
+  padding: 0 calc(15 * var(--a));
 }
 
-.about-section--tint {
-  background: var(--grey-100);
+/* One line of text from the JSX "lines" arrays.
+   Desktop: each line is its own row, exactly as in the reference.
+   Phones: switched to inline below so the text wraps normally. */
+.about__line {
+  display: block;
+  white-space: nowrap;
 }
 
-.about .about-eyebrow {
-  font-family: var(--font-heading);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--teal);
-  margin: 0 0 12px;
+/* ---------- Hero ---------- */
+.about__hero {
+  /* 1 type unit: follows screen width, shrinks if the 80vh cap applies */
+  --hero-u: min(1vw, 1.92vh);
+  /* photo controls: adjust these if the crop needs fine-tuning */
+  --hero-media-left: 50%;
+  --hero-image-position: 70% center;
+  --hero-image-zoom: 1;             /* >1 makes the building / sign bigger */
+
+  position: relative;
+  isolation: isolate;               /* keeps hero z-indexes away from the Navbar */
+  display: flex;
+  align-items: center;
+  min-height: min(42vw, 80vh);      /* CHANGED: measured from the hero crop (2.4 : 1) */
+  overflow: hidden;
+  background: linear-gradient(100deg, #f8fbfe 0%, #f1f8fd 45%, #e3f2fb 100%);
 }
 
-.about-head {
-  max-width: 760px;
-  margin: 0 auto clamp(32px, 4vw, 48px);
+/* Photo: right-hand side of the screen */
+.about__hero-media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--hero-media-left);
+}
+
+.about__hero-img {
+  position: absolute;               /* the photo's own size can't stretch the hero */
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--hero-image-position);
+  transform: scale(var(--hero-image-zoom));
+  transform-origin: var(--hero-image-position);
+  /* smooth fade into the pale background */
+  -webkit-mask-image: linear-gradient(to right, transparent 6%, #000 32%);
+          mask-image: linear-gradient(to right, transparent 6%, #000 32%);
+}
+
+/* Curved band: stretches with the hero, so its % positions always hold */
+.about__hero-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.about__hero-ring-glow {
+  fill: rgba(190, 228, 240, 0.35);   /* CHANGED: cyan glow, not white */
+}
+
+.about__hero-ring-band {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.about__hero-content {
+  position: relative;
+  z-index: 2;
+  /* CHANGED: text starts at 4.6% of the hero; block sits a touch below centre */
+  padding: calc(3.6 * var(--hero-u)) 0 calc(2.1 * var(--hero-u)) clamp(20px, 4.6vw, 140px);
+}
+
+.about .about__eyebrow {
+  margin-bottom: calc(1.8 * var(--hero-u));
+  color: var(--about-teal);
+  font-size: clamp(0.9375rem, calc(2.6 * var(--hero-u)), 4rem);   /* CHANGED: 2.3 -> 2.6 */
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.about .about__title {
+  margin-bottom: calc(3 * var(--hero-u));                          /* CHANGED: 2.2 -> 3 */
+  color: var(--about-navy);
+  font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
+  font-size: clamp(1.625rem, calc(4.7 * var(--hero-u)), 8rem);   /* CHANGED: 4.48 -> 4.7 (line 1 = 48% of width) */
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;                                                /* CHANGED: 1.22 -> 1.1, tighter lines */
+}
+
+/* One span per headline line */
+.about__title span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The four intro lines come from the JSX, so no max-width is needed */
+.about .about__intro {
+  color: #2b3652;                                                  /* CHANGED: darker slate, as in the reference */
+  font-size: clamp(0.8125rem, calc(1.97 * var(--hero-u)), 3.25rem); /* CHANGED: line 3 = 52% of width */
+  line-height: 1.5;
+}
+
+/* ---------- Section headings ---------- */
+.about .about__heading {
+  color: var(--about-navy);
+  font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
+  font-size: calc(17.4 * var(--a));
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   text-align: center;
 }
 
-/* ---------- Buttons ---------- */
-.about .about-btn {
-  display: inline-flex;
+.about__purpose {
+  padding-top: calc(16 * var(--a));
+}
+
+.about__portfolio {
+  padding-top: calc(23.5 * var(--a));
+  padding-bottom: calc(22 * var(--a));  /* CHANGED: was 14 - reference has more air under the cards */
+}
+
+/* ---------- Card grid ---------- */
+.about .about__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(9 * var(--a));
+}
+
+.about__purpose .about__grid {
+  margin-top: calc(13 * var(--a));
+}
+
+.about__portfolio .about__grid {
+  margin-top: calc(6.5 * var(--a));
+}
+
+.about__card {
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--about-border);
+  border-radius: calc(11 * var(--a));   /* CHANGED: was 8 - reference corners are rounder */
+  box-shadow: 0 calc(1.5 * var(--a)) calc(8 * var(--a)) rgba(20, 50, 90, 0.08);
+}
+
+.about__icon-box {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%; /* full width on phones */
-  min-height: 48px; /* comfortable touch target */
-  padding: 12px 28px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.2;
+  color: var(--about-teal);
+}
+
+.about__icon {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+/* Purpose cards */
+.about__purpose-card {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(158 * var(--a));     /* CHANGED: was 162 */
+  /* left padding is bigger than right: text sits left, copy runs nearly to the right edge */
+  padding: calc(11 * var(--a)) calc(3 * var(--a)) calc(12 * var(--a)) calc(14 * var(--a));
+}
+
+.about__purpose-card .about__icon-box {
+  height: calc(35 * var(--a));
+}
+
+.about .about__card-title {
+  margin: calc(8 * var(--a)) 0 calc(6 * var(--a));
+  color: var(--about-navy);
+  font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
+  font-size: calc(12.7 * var(--a));
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.about .about__card-text {
+  color: var(--about-text);
+  font-size: calc(8.9 * var(--a));      /* CHANGED: was 9.1 - keeps the longest line inside the card */
+  line-height: calc(14.3 * var(--a));
+}
+
+/* Portfolio cards (links to the service pages) */
+.about__portfolio-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(84 * var(--a));
+  padding: calc(8 * var(--a)) calc(6 * var(--a)) calc(10 * var(--a));
   text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.2s var(--about-ease), box-shadow 0.2s ease,
-    background-color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.about .about-btn--primary {
-  background: var(--navy);
-  color: var(--white);
+.about__portfolio-card .about__icon-box {
+  height: calc(29 * var(--a));
 }
 
-.about .about-btn--ghost {
-  background: transparent;
-  border-color: var(--navy);
-  color: var(--navy);
+.about .about__portfolio-title {
+  margin-top: calc(5 * var(--a));
+  color: var(--about-navy);
+  font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
+  font-size: calc(10.6 * var(--a));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: calc(15 * var(--a));
+  text-align: center;
 }
 
-.about .about-btn--light {
-  background: var(--white);
-  color: var(--navy);
+@media (hover: hover) {
+  .about__portfolio-card:hover {
+    border-color: var(--about-teal);
+    box-shadow: 0 10px 24px rgba(20, 50, 90, 0.12);
+    transform: translateY(-2px);
+  }
 }
 
-/* Visible focus ring for keyboard users */
-.about a:focus-visible,
-.about button:focus-visible {
-  outline: 3px solid var(--teal);
+.about__portfolio-card:focus-visible {
+  outline: 2px solid var(--about-teal);
   outline-offset: 3px;
 }
 
-.about .about-cta a:focus-visible {
-  outline-color: var(--white);
-}
-
-/* ---------- Page hero ---------- */
-.about-hero {
-  background:
-    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 42%),
-    radial-gradient(circle at 90% 20%, color-mix(in srgb, var(--green) 14%, transparent), transparent 38%),
-    linear-gradient(180deg, var(--support-blue) 0%, var(--white) 100%);
-  padding: clamp(56px, 9vw, 112px) 0 var(--about-space);
-  text-align: center;
-}
-
-/* Two classes beat the global .container, whatever the CSS load order */
-.container.about-hero__inner {
-  max-width: 920px;
-}
-
-.about .about-hero h1 {
-  margin: 0 0 24px;
-}
-
-.about .about-hero__tagline {
-  display: flex;
-  flex-wrap: wrap; /* chips wrap instead of overflowing */
-  justify-content: center;
-  gap: 10px;
-  margin: 0 0 28px;
-}
-
-.about-hero__tagline li {
-  padding: 7px 16px;
-  border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--white) 75%, transparent);
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-.about .about-hero__text {
-  max-width: 68ch; /* readable line length */
-  margin: 0 auto 32px;
-  color: var(--grey-600);
-}
-
-.about-hero__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* ---------- Who we are ---------- */
-.about-who {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--about-gap);
-}
-
-.about .about-who h2 {
-  margin: 0;
-}
-
-.about .about-who__text {
-  margin: 0;
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
-  color: var(--grey-600);
-}
-
-/* ---------- Vision & Mission ---------- */
-.about-vm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--about-gap);
-}
-
-.about-vm__card {
-  position: relative;
-  overflow: clip; /* clips the accent bar without creating a scroll container */
-  padding: var(--about-pad);
-  border-radius: var(--about-radius);
-  background: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.about-vm__card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  background: linear-gradient(90deg, var(--teal), var(--green));
-}
-
-.about .about-vm__card h2 {
-  margin: 0 0 12px;
-  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
-}
-
-.about .about-vm__card p {
-  margin: 0;
-  color: var(--grey-600);
-}
-
-/* ---------- Philosophy: bento grid ---------- */
-.about-philosophy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--about-gap);
-}
-
-.about-philosophy__item {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: var(--about-pad);
-  border: 1px solid var(--grey-300);
-  border-radius: var(--about-radius);
-  background: var(--white);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.about-philosophy__icon {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  padding: 11px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--green) 14%, var(--white));
-  fill: none;
-  stroke: var(--navy);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.about .about-philosophy__item h3 {
-  margin: 0 0 8px;
-}
-
-.about .about-philosophy__item p {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--grey-600);
-}
-
-/* Featured tile */
-.about-philosophy__item:first-child {
-  border-color: transparent;
-  background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--teal) 60%, transparent), transparent 60%),
-    var(--navy);
-}
-
-.about .about-philosophy__item:first-child h3 {
-  color: var(--white);
-}
-
-.about .about-philosophy__item:first-child p {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.about-philosophy__item:first-child .about-philosophy__icon {
-  background: var(--white);
-}
-
-/* ---------- Portfolio summary ---------- */
-.about-portfolio {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--about-gap);
-}
-
-.about-portfolio > li {
-  display: flex; /* lets each card fill the row height */
-}
-
-.about .about-portfolio__card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 20px;
-  padding: var(--about-pad);
-  border: 1px solid var(--grey-300);
-  border-radius: var(--about-radius);
-  background: var(--white);
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.25s var(--about-ease), border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.about-portfolio__number {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--teal);
-}
-
-.about-portfolio__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.about .about-portfolio__body h3 {
-  margin: 0 0 10px;
-}
-
-.about .about-portfolio__body p {
-  flex: 1; /* keeps "Learn more" aligned across cards */
-  margin: 0 0 20px;
-  font-size: 0.95rem;
-  color: var(--grey-600);
-}
-
-.about-portfolio__link {
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--teal);
-}
-
-.about-portfolio__arrow {
-  display: inline-block; /* transforms do not apply to inline boxes */
-  transition: transform 0.25s var(--about-ease);
-}
-
-.about-portfolio__card:focus-visible .about-portfolio__arrow {
-  transform: translateX(6px);
-}
-
-/* ---------- CTA ---------- */
-.about-cta {
-  padding: var(--about-space) 0;
-  text-align: center;
-}
-
-.about-cta__inner {
-  padding: clamp(36px, 6vw, 72px) clamp(22px, 5vw, 64px);
-  border-radius: calc(var(--about-radius) + 8px);
-  background:
-    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--teal) 55%, transparent), transparent 55%),
-    var(--navy);
-}
-
-.about .about-cta h2 {
-  margin: 0 0 14px;
-  color: var(--white);
-}
-
-.about .about-cta p {
-  max-width: 52ch;
-  margin: 0 auto 28px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-/* ---------- Tablet: 600px and up ---------- */
-@media (min-width: 600px) {
-  .about-hero__actions {
-    flex-direction: row;
-    justify-content: center;
-  }
-
-  .about .about-btn {
-    width: auto;
-  }
-
-  .about-vm,
-  .about-philosophy {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* Horizontal cards: number on the left, text on the right */
-  .about .about-portfolio__card {
-    flex-direction: row;
-    gap: 28px;
-  }
-}
-
-/* ---------- Desktop: 1024px and up ---------- */
-@media (min-width: 1024px) {
-  .about-who {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
-    column-gap: 64px;
-  }
-
-  /* Bento layout: one large, one wide, two small */
-  .about-philosophy {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .about-philosophy__item:nth-child(1) {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .about-philosophy__item:nth-child(2) {
-    grid-column: span 2;
-  }
-
-  .about .about-philosophy__item:first-child h3 {
-    font-size: 2rem;
-  }
-
-  .about .about-philosophy__item:first-child p {
-    max-width: 36ch;
-    font-size: 1.1rem;
-  }
-
-  .about-portfolio {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .about .about-portfolio__card {
+/* ---------- Hero: stacked on tablet portrait and mobile ---------- */
+@media (max-width: 760px), (max-width: 900px) and (orientation: portrait) {
+  .about__hero {
     flex-direction: column;
-    gap: 28px;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  /* Text first, photo underneath */
+  .about__hero-media {
+    position: relative;
+    inset: auto;                      /* cancels the desktop offsets */
+    order: 2;
+    width: 100%;
+    height: min(62.5vw, 45vh);
+    min-height: 200px;
+  }
+
+  .about__hero-img {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
+  }
+
+  .about__hero-ring {
+    display: none;                    /* side-by-side decoration only */
+  }
+
+  .about__hero-content {
+    padding: 36px 20px 16px;
+  }
+
+  .about .about__eyebrow {
+    margin-bottom: 12px;
+    font-size: 1.0625rem;
+  }
+
+  .about .about__title {
+    margin-bottom: 16px;
+    font-size: clamp(1.375rem, calc((100vw - 40px) / 11.5), 3rem);
+    line-height: 1.2;
+  }
+
+  /* Intro lines flow as a normal paragraph when stacked */
+  .about .about__intro {
+    max-width: 34em;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .about .about__intro .about__line {
+    display: inline;
+    white-space: normal;
   }
 }
 
-/* ---------- Hover: only on devices with a real pointer ---------- */
-@media (hover: hover) and (pointer: fine) {
-  .about .about-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
+/* ---------- Tablet and mobile: single column ---------- */
+@media (max-width: 760px) {
+  .about {
+    --a: 1.6px;
   }
 
-  .about .about-btn--ghost:hover {
-    background: var(--white);
+  .about__container {
+    max-width: 560px;
+    padding: 0 20px;
   }
 
-  .about-philosophy__item:hover {
-    border-color: var(--teal);
-    box-shadow: var(--shadow);
+  .about .about__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
-  .about .about-portfolio__card:hover {
-    transform: translateY(-4px);
-    border-color: var(--teal);
-    box-shadow: var(--shadow);
+  .about__purpose-card {
+    align-items: center;
+    min-height: 0;
+    padding: 24px 22px;
+    text-align: center;
   }
 
-  .about-portfolio__card:hover .about-portfolio__arrow {
-    transform: translateX(6px);
+  .about__portfolio-card {
+    min-height: 0;
+    padding: 18px 12px;
+  }
+
+  .about__portfolio {
+    padding-bottom: 32px;
+  }
+
+  /* Card text and card titles wrap naturally in one column */
+  .about__card-text .about__line,
+  .about__portfolio-title .about__line {
+    display: inline;
+    white-space: normal;
   }
 }
 
-/* Pressed state sits after hover so it wins on desktop too */
-.about .about-btn:active {
-  transform: scale(0.98);
-}
-
-/* ---------- Motion ---------- */
-@media screen and (prefers-reduced-motion: no-preference) {
-  /* Hero entrance on page load */
-  .about-hero__inner > * {
-    animation: about-rise 0.7s var(--about-ease) both;
+/* ---------- Phones ---------- */
+@media (max-width: 480px) {
+  .about .about__eyebrow {
+    font-size: 15px;
   }
 
-  .about-hero__inner > :nth-child(2) { animation-delay: 0.08s; }
-  .about-hero__inner > :nth-child(3) { animation-delay: 0.16s; }
-  .about-hero__inner > :nth-child(4) { animation-delay: 0.24s; }
-  .about-hero__inner > :nth-child(5) { animation-delay: 0.32s; }
-
-  /* Scroll reveal, CSS only. Unsupported browsers just show the content. */
-  @supports (animation-timeline: view()) {
-    .about-reveal {
-      animation: about-rise linear both;
-      animation-timeline: view(); /* must come after the shorthand */
-      animation-range: entry 0% entry 60%;
-    }
+  .about .about__intro,
+  .about .about__card-text {
+    font-size: 15px;
+    line-height: 1.6;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about *,
-  .about *::before,
-  .about *::after {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Animates "translate", leaving "transform" free for hover effects */
-@keyframes about-rise {
-  from {
-    opacity: 0;
-    translate: 0 28px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+  .about__portfolio-card {
+    transition: none;
   }
 }

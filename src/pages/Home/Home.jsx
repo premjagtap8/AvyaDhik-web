@@ -1,298 +1,231 @@
-import { useEffect } from 'react';
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../../components/Hero/Hero';
+import Services from '../../components/Services/Services';
+import heroImage from '../../assets/images/HeroSectionImage.png';
 import './Home.css';
 
-const portfolios = [
-  {
-    title: 'Hospital & Healthcare Services',
-    text: 'Supporting healthcare establishments with regulatory documentation, licensing coordination, insurance and government scheme empanelment, and healthcare information services.',
-    items: [
-      'Licensing & Regulatory Compliance',
-      'Insurance & TPA Empanelment',
-      'Government Scheme Empanelment',
-      'Hospital Information & Patient Assistance',
-    ],
-    button: 'Explore Healthcare Services',
-    to: '/services/hospital-healthcare',
-  },
-  {
-    title: 'Care, Equipment & Facility Support',
-    text: 'Supporting care providers and healthcare establishments through care information, healthcare recruitment assistance, medical equipment supply and maintenance, and facility support.',
-    items: [
-      'Eldercare & Assisted Living Information',
-      'Healthcare Recruitment Assistance',
-      'Medical Equipment Supply',
-      'Medical Equipment Maintenance & AMC',
-      'Facility Equipment & Maintenance',
-    ],
-    button: 'Explore Support Services',
-    to: '/services/care-equipment-facility',
-  },
-  {
-    title: 'Digital & Technology Services',
-    text: 'Technology, software, digital presence and business communication solutions designed to support healthcare establishments and businesses.',
-    items: [
-      'ERP & Business Software',
-      'Website Development',
-      'Digital Marketing',
-      'Traditional Marketing & Business Communication',
-    ],
-    button: 'Explore Digital Services',
-    to: '/services/digital-technology',
-  },
-];
+/* ---------- Inline SVG icons (no extra dependency needed) ---------- */
+const iconProps = {
+  viewBox: '0 0 48 48',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2.2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': 'true',
+};
 
-const clients = [
-  'Hospitals',
-  'Nursing Homes',
-  'Maternity Homes',
-  'Clinics & Specialised Centres',
-  'Diagnostic & Imaging Centres',
-  'Healthcare Professionals',
-  'Care Facilities',
-  'Businesses & Institutions',
-  'Individuals & Families',
+const Icons = {
+  hospital: (
+    <svg {...iconProps}>
+      <path d="M10 42V10h20v32M30 20h8v22M6 42h36" />
+      <path d="M20 14v8M16 18h8M16 29h8M16 35h8" />
+    </svg>
+  ),
+  nursingHome: (
+    <svg {...iconProps}>
+      <path d="M6 22L24 8l18 14" />
+      <path d="M10 20v22h28V20" />
+      <path d="M24 26v10M19 31h10" />
+    </svg>
+  ),
+  diagnostic: (
+    <svg {...iconProps}>
+      <circle cx="24" cy="24" r="16" />
+      <circle cx="24" cy="24" r="6" />
+      <path d="M24 8v6M24 34v6M8 24h6M34 24h6" />
+    </svg>
+  ),
+  eldercare: (
+    <svg {...iconProps}>
+      <circle cx="17" cy="15" r="5.5" />
+      <circle cx="33" cy="17" r="4.5" />
+      <path d="M6 38v-3a9 9 0 0 1 9-9h4a9 9 0 0 1 9 9v3" />
+      <path d="M30 27h3a9 9 0 0 1 9 9v2" />
+    </svg>
+  ),
+  pharma: (
+    <svg {...iconProps}>
+      <rect x="6" y="17" width="36" height="14" rx="7" transform="rotate(-35 24 24)" />
+      <path d="M24 17v14" transform="rotate(-35 24 24)" />
+    </svg>
+  ),
+  other: (
+    <svg {...iconProps}>
+      <rect x="5" y="7" width="38" height="26" rx="3" />
+      <path d="M17 41h14M24 33v8" />
+      <path d="M24 14v8M20 18h8" />
+    </svg>
+  ),
+  understand: (
+    <svg {...iconProps}>
+      <circle cx="24" cy="24" r="16" />
+      <circle cx="24" cy="24" r="9" />
+      <circle cx="24" cy="24" r="2.5" />
+    </svg>
+  ),
+  coordinate: (
+    <svg {...iconProps}>
+      <circle cx="24" cy="24" r="6" />
+      <circle cx="24" cy="24" r="13" />
+      <path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2" />
+    </svg>
+  ),
+  support: (
+    <svg {...iconProps}>
+      <path d="M24 5l15 5v11c0 10-6.5 18-15 22C15.5 39 9 31 9 21V10z" />
+      <path d="M16.5 24l5 5 10-11" />
+    </svg>
+  ),
+  arrow: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 12h15M13 5l7 7-7 7" />
+    </svg>
+  ),
+};
+
+const audiences = [
+  { label: 'Hospitals', icon: Icons.hospital },
+  { label: 'Nursing Homes', icon: Icons.nursingHome },
+  { label: 'Diagnostic & Imaging Centres', icon: Icons.diagnostic },
+  { label: 'Eldercare Providers', icon: Icons.eldercare },
+  { label: 'Pharma Businesses', icon: Icons.pharma },
+  { label: 'Other Healthcare Businesses', icon: Icons.other },
 ];
 
 const steps = [
   {
-    no: '01',
     title: 'Understand',
-    text: 'Understand the requirements, operational challenges and objectives.',
+    text: 'Your requirements and priorities',
+    icon: Icons.understand,
   },
   {
-    no: '02',
     title: 'Coordinate',
-    text: 'Identify, organise and coordinate appropriate services and solutions.',
+    text: 'The right resources, partners and processes',
+    icon: Icons.coordinate,
   },
   {
-    no: '03',
     title: 'Support',
-    text: 'Support implementation, documentation, coordination and follow-up as applicable.',
+    text: 'Implementation, compliance and ongoing assistance',
+    icon: Icons.support,
   },
 ];
-
-const reasons = [
-  {
-    title: 'Multiple Service Capabilities',
-    text: 'A portfolio spanning healthcare compliance, empanelment, equipment, facility support and technology.',
-  },
-  {
-    title: 'Requirement-Based Approach',
-    text: 'Solutions and support based on specific requirements.',
-  },
-  {
-    title: 'Practical Coordination',
-    text: 'Assistance with documentation, sourcing, implementation, service coordination and communication.',
-  },
-  {
-    title: 'Technology & Operational Focus',
-    text: 'Software and digital solutions that support business processes, visibility and operational requirements.',
-  },
-];
-
-// Fades elements in as they scroll into view. Content stays visible if
-// JavaScript or IntersectionObserver is unavailable, or motion is reduced.
-function useScrollReveal() {
-  useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion || !('IntersectionObserver' in window)) return undefined;
-
-    const elements = document.querySelectorAll('[data-reveal]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-          if (!isIntersecting) return;
-          target.dataset.revealState = 'shown';
-          observer.unobserve(target);
-        });
-      },
-      { rootMargin: '0px 0px -40px 0px' }
-    );
-
-    elements.forEach((element) => {
-      // Only hide what is still below the screen, so nothing visible flickers.
-      if (element.getBoundingClientRect().top < window.innerHeight) return;
-      element.dataset.revealState = 'pending';
-      observer.observe(element);
-    });
-
-    return () => {
-      observer.disconnect();
-      elements.forEach((element) => delete element.dataset.revealState);
-    };
-  }, []);
-}
-
-// Staggers items that appear together.
-const delay = (index) => ({ '--reveal-delay': `${index * 80}ms` });
 
 export default function Home() {
-  useScrollReveal();
-
   return (
-    <>
-      <Hero />
+    <div className="home">
+      <Hero
+        tagline="Care. Equipment. Technology. Wellbeing."
+        title={<>Supporting<br />Healthcare.<br />Connecting Solutions.</>}
+        text="A healthcare services group bringing together specialised services across compliance, equipment, facility support and digital technology."
+        image={heroImage}
+        alt="Doctor, nurse and healthcare professional reviewing information on a tablet"
+      >
+        <a href="#services" className="heroo__btn heroo__btn--primary">
+          <span>Explore Our Services</span>
+          <svg className="heroo__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor"
+              strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
+        <a href="#contact" className="heroo__btn heroo__btn--secondary">
+          <svg className="heroo__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2z"
+              fill="currentColor" />
+          </svg>
+          <span>Contact Us</span>
+        </a>
+      </Hero>
 
-      {/* Introduction */}
-      <section className="home-section">
-        <div className="container home-intro" data-reveal>
-          <div>
-            <p className="home-eyebrow">Healthcare. Infrastructure. Technology.</p>
-            <h2>More than clinical services: the support behind them</h2>
-          </div>
-          <p className="home-intro__text">
-            Healthcare establishments and businesses require more than just
-            clinical services. They need regulatory support, infrastructure,
-            equipment, operational systems, technology and dependable service
-            partners. AVYADHIK Healthcare Group brings together a range of
-            specialised services designed to support healthcare establishments,
-            care providers and businesses across different operational
-            requirements. Our portfolio combines healthcare services, equipment
-            and facility support, and digital solutions under one group.
-          </p>
-        </div>
-      </section>
+      <Services />
 
-      {/* Our Services */}
-      <section className="home-section home-section--tint">
+      {/* ---------- Who We Work With ---------- */}
+      <section className="home__block" aria-labelledby="who-title">
         <div className="container">
-          <div className="home-head" data-reveal>
-            <p className="home-eyebrow">Our Services</p>
-            <h2>Three connected portfolios</h2>
-          </div>
-
-          <div className="home-cards">
-            {portfolios.map((p, index) => (
-              <article
-                className="service-card"
-                key={p.title}
-                data-reveal
-                style={delay(index)}
-              >
-                <h3>{p.title}</h3>
-                <p className="service-card__text">{p.text}</p>
-                <ul className="service-card__list">
-                  {p.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <Link to={p.to} className="btn btn--outline service-card__btn">
-                  {p.button}
-                </Link>
-              </article>
-            ))}
+          <div className="home__who">
+            <h2 className="home__label home__who-title" id="who-title">
+              Who We
+              <br />
+              Work With
+            </h2>
+            <ul className="home__who-list">
+              {audiences.map((item) => (
+                <li className="home__who-item" key={item.label}>
+                  <span className="home__who-icon">{item.icon}</span>
+                  <span className="home__who-label">{item.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* Who We Work With */}
-      <section className="home-section">
+      {/* ---------- Our Approach ---------- */}
+      <section className="home__block" aria-labelledby="approach-title">
         <div className="container">
-          <div className="home-head" data-reveal>
-            <p className="home-eyebrow">Who We Work With</p>
-            <h2>Supporting a diverse range of healthcare and business needs</h2>
-          </div>
+          <div className="home__approach">
+            <div className="home__approach-intro">
+              <h2 className="home__label" id="approach-title">
+                Our Approach
+              </h2>
+              <p className="home__approach-text">
+                A simple, collaborative and outcome-focused way of working.
+              </p>
+            </div>
 
-          <ul className="home-chips" data-reveal>
-            {clients.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Our Approach */}
-      <section className="home-section home-section--tint">
-        <div className="container">
-          <div className="home-head" data-reveal>
-            <p className="home-eyebrow">Our Approach</p>
-            <h2>Practical Support. Connected Solutions.</h2>
-            <p className="home-head__text">
-              We believe that access to the right information, services,
-              equipment and technology can make business processes simpler and
-              more organised. Whether it is regulatory documentation,
-              empanelment assistance, equipment requirements or technology
-              implementation, we aim to provide a practical and organised
-              approach to every engagement.
-            </p>
-          </div>
-
-          <ol className="home-steps">
-            {steps.map((s, index) => (
-              <li className="step" key={s.no} data-reveal style={delay(index)}>
-                <span className="step__no" aria-hidden="true">{s.no}</span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Why AVYADHIK */}
-      <section className="home-section">
-        <div className="container">
-          <div className="home-head" data-reveal>
-            <p className="home-eyebrow">Why AVYADHIK</p>
-            <h2>A Connected Portfolio of Services</h2>
-          </div>
-
-          <div className="home-reasons">
-            {reasons.map((r, index) => (
-              <div className="reason" key={r.title} data-reveal style={delay(index)}>
-                <h3>{r.title}</h3>
-                <p>{r.text}</p>
-              </div>
-            ))}
+            <ol className="home__steps">
+              {steps.map((step, index) => (
+                <Fragment key={step.title}>
+                  <li className="home__step">
+                    <span className="home__step-icon">{step.icon}</span>
+                    <div>
+                      <div className="home__step-head">
+                        <span className="home__step-num" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                        <h3 className="home__step-title">{step.title}</h3>
+                      </div>
+                      <p className="home__step-text">{step.text}</p>
+                    </div>
+                  </li>
+                  {index < steps.length - 1 && (
+                    <li className="home__step-arrow" aria-hidden="true">
+                      {Icons.arrow}
+                    </li>
+                  )}
+                </Fragment>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* Trust & Credibility teaser */}
-      <section className="home-section home-section--tint">
+      {/* ---------- Let's Discuss Your Requirements ---------- */}
+      <section className="home__block home__block--end" aria-labelledby="cta-title">
         <div className="container">
-          <div className="home-teaser" data-reveal>
-            <p className="home-eyebrow">Trust &amp; Credibility</p>
-            <h2>Our Capabilities &amp; Credentials</h2>
-            <p className="home-teaser__text">
-              We believe in transparent communication, clearly defined services
-              and verifiable credentials. Explore our company profile,
-              registrations, capabilities, service experience, partnerships and
-              selected work as these details become available.
-            </p>
-            <Link to="/trust-credibility" className="btn btn--primary">
-              View Our Credentials
+          <div className="home__cta">
+            <div>
+              <h2 id="cta-title">Let&rsquo;s Discuss Your Requirements</h2>
+              <p className="home__cta-text">
+                Tell us about your needs, and our team will connect with you.
+              </p>
+            </div>
+            <Link to="/contact" className="btn btn--light">
+              <span>Enquire Now</span>
+              <span className="home__cta-icon">{Icons.arrow}</span>
             </Link>
           </div>
         </div>
       </section>
-
-      {/* Home CTA */}
-      <section className="home-cta">
-        <div className="container">
-          <div className="home-cta__inner" data-reveal>
-            <h2>Let&apos;s Discuss Your Requirements</h2>
-            <p>
-              Whether you are a healthcare establishment, business, care provider
-              or individual looking for assistance with a specific requirement, we
-              would be happy to hear from you. Get in touch with AVYADHIK
-              Healthcare Group to discuss how we may be able to assist.
-            </p>
-            <div className="home-cta__actions">
-              <Link to="/contact" className="btn btn--light">
-                Enquire With Us
-              </Link>
-              <Link to="/contact" className="btn btn--ghost">
-                Contact Us
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

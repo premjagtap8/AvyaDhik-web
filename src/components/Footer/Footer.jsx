@@ -1,6 +1,12 @@
 import { Link, NavLink } from 'react-router-dom';
-import logo from '../../assets/AVYADHIK_Logo_High_Resolution.png';
 import './Footer.css';
+
+/* Logo icon lives in /public, so it is referenced by URL (not imported). */
+const LOGO_ICON = '/icon-512.png';
+
+/* The icon is the emblem only, so the brand name is set as live text beside it.
+   If icon-512.png already contains the "AVYADHIK" text, set this to false. */
+const SHOW_BRAND_TEXT = true;
 
 const quickLinks = [
   { label: 'Home', to: '/' },
@@ -21,12 +27,13 @@ const legalLinks = [
   { label: 'Disclaimer', to: '/disclaimer' },
 ];
 
-// Placeholders until the client supplies real details. Fill in `value`, and add
-// `href` ('tel:...' or 'mailto:...') to turn an entry into a link.
+// Same details as the Contact page. Add `href` ('tel:...' or 'mailto:...')
+// to turn an entry into a link. The address is still a placeholder until the
+// client supplies it (an empty `value` shows "to be added").
 const contactDetails = [
   { label: 'Office address', value: '', href: '' },
-  { label: 'Phone', value: '', href: '' },
-  { label: 'Email', value: '', href: '' },
+  { label: 'Phone', value: '+91 98765 43210', href: 'tel:+919876543210' },
+  { label: 'Email', value: 'connect@avyadhik.com', href: 'mailto:connect@avyadhik.com' },
 ];
 
 // Social icons (inline SVG, so no extra dependency). Set `href` to the real
@@ -92,18 +99,28 @@ function scrollToTop() {
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="container footer__grid">
+      {/* .footer__inner is full-width with fluid side padding (no max-width box),
+          so there is no big empty band on the left and right of wide screens. */}
+      <div className="footer__inner footer__grid">
         {/* Brand */}
         <div className="footer__brand">
           <Link to="/" className="footer__logo" aria-label="AVYADHIK Healthcare Group home">
-            <img
-              src={logo}
-              alt="AVYADHIK Healthcare Group"
-              className="footer__logo-img"
-              width="160"
-              height="64"
-              loading="lazy"
-            />
+            <span className="footer__logo-tile">
+              <img
+                src={LOGO_ICON}
+                alt={SHOW_BRAND_TEXT ? '' : 'AVYADHIK Healthcare Group'}
+                className="footer__logo-img"
+                width="64"
+                height="64"
+                loading="lazy"
+              />
+            </span>
+            {SHOW_BRAND_TEXT && (
+              <span className="footer__logo-text" aria-hidden="true">
+                <span className="footer__logo-name">AVYADHIK</span>
+                <span className="footer__logo-sub">Healthcare Group</span>
+              </span>
+            )}
           </Link>
 
           {/* .footer__brand-body is a flex column: its `gap` sets the space
@@ -185,7 +202,7 @@ export default function Footer() {
       </p>
 
       <div className="footer__bottom">
-        <div className="container footer__bottom-inner">
+        <div className="footer__inner footer__bottom-inner">
           <p>© {new Date().getFullYear()} AVYADHIK Healthcare Group. All rights reserved.</p>
           <FooterLinks items={legalLinks} className="footer__legal" />
           <button type="button" className="footer__top" onClick={scrollToTop}>

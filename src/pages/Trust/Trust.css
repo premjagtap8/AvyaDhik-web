@@ -1,499 +1,189 @@
-/* ==========================================================
-   Trust page
-   Mobile-first. Breakpoints: 600px, 768px
-   Uses the global brand variables (--teal, --navy, etc.)
-   ========================================================== */
+/* ===========================================================
+   Trust & Credibility section
 
-/* ---------- Page tokens and base ---------- */
-.tc-page {
-  --tc-space: clamp(44px, 6vw, 80px);
-  --tc-gap: clamp(14px, 2vw, 24px);
-  --tc-pad: clamp(20px, 2.8vw, 32px);
-  --tc-radius: calc(var(--radius) + 8px);
-  --tc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
+   The hero is the shared <Hero /> component. All hero styling
+   (layout, ring, photo, sizes, colours) comes from Hero.css, so
+   there are no hero overrides in this file.
+   =========================================================== */
+.trust {
+  --trust-navy: #0b2a4a;
+  --trust-teal: #0e8a86;
+  --trust-text: #2f3f50;
+  --trust-card: #ffffff;
+  --trust-card-soft: #f1f7fc;
+  --trust-border: #e1ebf3;
+  --trust-shadow: 0 6px 18px rgba(16, 60, 100, 0.08);
 
-.tc-page *,
-.tc-page *::before,
-.tc-page *::after {
+  width: 100%;
+  background: #ffffff;
+  color: var(--trust-text);
   box-sizing: border-box;
 }
 
-.tc-page h1,
-.tc-page h2,
-.tc-page h3 {
-  line-height: 1.2;
-  text-wrap: balance;
-  overflow-wrap: break-word;
+.trust *,
+.trust *::before,
+.trust *::after {
+  box-sizing: border-box;
 }
 
-.tc-page h1 {
-  font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem);
-  letter-spacing: -0.02em;
+/* ---------- Shared blocks ---------- */
+.trust__block {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 40px 8px;
 }
 
-.tc-page h2 {
-  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.25rem);
+.trust__block--credentials {
+  padding-top: 48px;
+  padding-bottom: 72px;
 }
 
-.tc-page h3 {
-  font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.3rem);
-}
-
-.tc-page p {
-  line-height: 1.7;
-  text-wrap: pretty;
-}
-
-/* :where() keeps this reset weak, so component classes can override it */
-.tc-page :where(ul[role='list']) {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* ---------- Hero ---------- */
-.tc-hero {
-  background:
-    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 42%),
-    radial-gradient(circle at 90% 20%, color-mix(in srgb, var(--green) 14%, transparent), transparent 38%),
-    linear-gradient(180deg, var(--support-blue) 0%, var(--white) 100%);
-  padding: clamp(48px, 8vw, 96px) 0 clamp(40px, 6vw, 72px);
+.trust__heading {
+  margin: 0 0 32px;
   text-align: center;
-}
-
-/* Two classes beat the global .container, whatever the CSS load order */
-.container.tc-hero__inner {
-  max-width: 900px;
-}
-
-.tc-page .tc-eyebrow {
-  font-family: var(--font-heading);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--teal);
-  margin: 0 0 12px;
-}
-
-.tc-page .tc-hero h1 {
-  margin: 0 0 18px;
-}
-
-.tc-page .tc-hero__intro {
-  max-width: 68ch;
-  margin: 0 auto;
-  color: var(--grey-600);
-}
-
-/* ---------- Sections ---------- */
-.tc-section {
-  padding: var(--tc-space) 0;
-}
-
-/* Alternates only among sections that are actually rendered */
-.tc-section:nth-of-type(even) {
-  background: var(--grey-100);
-}
-
-.tc-head {
-  max-width: 780px;
-  margin: 0 auto clamp(28px, 4vw, 44px);
-  text-align: center;
-}
-
-.tc-page .tc-head h2 {
-  margin: 0;
-}
-
-.tc-page .tc-head p {
-  margin: 12px 0 0;
-  color: var(--grey-600);
-}
-
-/* ---------- Company profile ---------- */
-.tc-page .tc-profile {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 8px;
-  border: 1px solid var(--grey-300);
-  border-radius: var(--tc-radius);
-  background: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.tc-profile__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* stacked on phones */
-  gap: 4px;
-  padding: 16px clamp(12px, 2.5vw, 22px);
-  border-radius: var(--radius);
-  transition: background-color 0.2s ease;
-}
-
-.tc-profile__row + .tc-profile__row {
-  border-top: 1px solid var(--grey-300);
-}
-
-.tc-page .tc-profile dt {
-  font-family: var(--font-heading);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-.tc-page .tc-profile dd {
-  margin: 0;
-  line-height: 1.6;
-  color: var(--charcoal, var(--navy));
-  overflow-wrap: anywhere; /* long emails and web addresses wrap */
-}
-
-/* ---------- Capabilities (tiles) ---------- */
-.tc-page .tc-list {
-  display: flex;
-  flex-wrap: wrap; /* the last row stretches, so there are no gaps */
-  gap: 14px;
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.tc-list li {
-  position: relative;
-  flex: 1 1 min(100%, 300px);
-  padding: 16px 18px 16px 52px;
-  border: 1px solid var(--grey-300);
-  border-radius: var(--radius);
-  background: var(--white);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Check mark: round badge (::before) plus tick (::after) */
-.tc-list li::before {
-  content: '';
-  position: absolute;
-  left: 18px;
-  top: calc(16px + 0.75em - 10px);
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--green) 20%, var(--white));
-}
-
-.tc-list li::after {
-  content: '';
-  position: absolute;
-  left: 25.5px;
-  top: calc(16px + 0.75em - 6px);
-  width: 5px;
-  height: 9px;
-  border: solid var(--navy);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-}
-
-/* ---------- Metrics ---------- */
-.tc-page .tc-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tc-gap);
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.tc-metric {
-  flex: 1 1 130px; /* two per row on phones */
-  padding: var(--tc-pad) 16px;
-  border: 1px solid var(--grey-300);
-  border-radius: var(--tc-radius);
-  background: var(--white);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.tc-metric__value {
-  display: block;
-  margin-bottom: 6px;
-  font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  color: var(--navy);
+  color: var(--trust-navy);
 }
 
-.tc-metric__label {
-  font-size: 0.9rem;
-  color: var(--grey-600);
-}
-
-/* ---------- Cards ---------- */
-.tc-cards {
+/* ---------- Capabilities (6 small cards) ---------- */
+.trust__capabilities {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--tc-gap);
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
 }
 
-.tc-page .tc-card {
-  position: relative;
-  overflow: clip; /* clips the accent bar without creating a scroll container */
-  margin: 0;
-  padding: var(--tc-pad);
-  border: 1px solid var(--grey-300);
-  border-radius: var(--tc-radius);
-  background: var(--white);
-  overflow-wrap: anywhere;
-  transition: transform 0.25s var(--tc-ease), border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.tc-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, var(--teal), var(--green));
-}
-
-.tc-page .tc-section:nth-of-type(even) .tc-card {
-  box-shadow: var(--shadow);
-}
-
-.tc-page .tc-card h3 {
-  margin: 0 0 12px;
-}
-
-.tc-page .tc-card p {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--grey-600);
-}
-
-.tc-page .tc-card > :last-child {
-  margin-bottom: 0;
-}
-
-/* More specific than ".tc-card p", so !important is not needed */
-.tc-page .tc-card .tc-card__meta {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: var(--teal);
-}
-
-/* ---------- Partner names ---------- */
-.tc-page .tc-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tc-chips li {
-  padding: 8px 14px;
-  border: 1px solid var(--grey-300);
-  border-radius: 999px;
-  background: var(--grey-100);
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
-/* ---------- Selected work details ---------- */
-.tc-page .tc-work {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-}
-
-.tc-page .tc-work dt {
-  margin-bottom: 2px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--navy);
-}
-
-.tc-page .tc-work dd {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--grey-600);
-}
-
-/* ---------- Testimonials ---------- */
-.tc-page .tc-quote {
+.trust__cap-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* names line up across a row */
-  gap: 20px;
-}
-
-.tc-page .tc-quote blockquote {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.tc-page .tc-quote blockquote::before {
-  content: '\201C';
-  display: block;
-  height: 36px;
-  font-family: Georgia, serif;
-  font-size: 4rem;
-  line-height: 1;
-  color: var(--teal);
-}
-
-.tc-page .tc-quote p {
-  font-size: 1.05rem;
-  color: var(--charcoal, var(--navy));
-}
-
-.tc-quote figcaption {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-/* ---------- CTA ---------- */
-.tc-cta {
-  padding: var(--tc-space) 0;
-  text-align: center;
-}
-
-.tc-cta__inner {
-  padding: clamp(36px, 6vw, 72px) clamp(22px, 5vw, 64px);
-  border-radius: calc(var(--tc-radius) + 8px);
-  background:
-    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--teal) 55%, transparent), transparent 55%),
-    var(--navy);
-}
-
-.tc-page .tc-cta h2 {
-  margin: 0 0 14px;
-  color: var(--white);
-}
-
-.tc-page .tc-cta p {
-  max-width: 56ch;
-  margin: 0 auto 28px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.tc-page .tc-btn {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 100%; /* full width on phones */
-  min-height: 48px;
-  padding: 12px 28px;
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--navy);
-  font-family: var(--font-heading);
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 22px 12px 20px;
+  text-align: center;
+  background: var(--trust-card);
+  border: 1px solid var(--trust-border);
+  border-radius: 12px;
+  box-shadow: var(--trust-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trust__cap-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(16, 60, 100, 0.14);
+}
+
+.trust__cap-icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  color: var(--trust-teal);
+}
+
+.trust__cap-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.trust__cap-title {
+  margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  transition: transform 0.2s var(--tc-ease), box-shadow 0.2s ease;
+  line-height: 1.35;
+  color: var(--trust-navy);
 }
 
-.tc-page .tc-btn:focus-visible {
-  outline: 3px solid var(--white);
-  outline-offset: 3px;
+/* ---------- Credentials (3 large cards) ---------- */
+.trust__credentials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
 }
 
-/* ---------- 600px and up ---------- */
-@media (min-width: 600px) {
-  .tc-profile__row {
-    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-    gap: 16px;
-  }
+.trust__cred-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 26px 36px;
+  text-align: center;
+  background: var(--trust-card-soft);
+  border: 1px solid var(--trust-border);
+  border-radius: 14px;
+  box-shadow: var(--trust-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
 
-  .tc-page .tc-btn {
-    width: auto;
+.trust__cred-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(16, 60, 100, 0.14);
+}
+
+.trust__cred-icon {
+  display: inline-flex;
+  width: 54px;
+  height: 54px;
+  color: var(--trust-teal);
+}
+
+.trust__cred-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.trust__cred-title {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--trust-navy);
+}
+
+.trust__cred-text {
+  margin: 0;
+  max-width: 260px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--trust-text);
+}
+
+/* ===========================================================
+   Responsive (cards)
+   =========================================================== */
+@media (max-width: 1024px) {
+  .trust__capabilities {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/* ---------- 768px and up ---------- */
-@media (min-width: 768px) {
-  .tc-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 768px) {
+  .trust__block {
+    padding: 40px 20px 8px;
   }
 
-  /* An odd last card fills the row instead of leaving a gap */
-  .tc-cards > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---------- Hover: only on devices with a real pointer ---------- */
-@media (hover: hover) and (pointer: fine) {
-  .tc-profile__row:hover {
-    background: color-mix(in srgb, var(--teal) 7%, var(--white));
+  .trust__block--credentials {
+    padding-bottom: 56px;
   }
 
-  .tc-list li:hover,
-  .tc-metric:hover {
-    border-color: var(--teal);
-    box-shadow: var(--shadow);
-  }
-
-  .tc-page .tc-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--teal);
-    box-shadow: var(--shadow);
-  }
-
-  .tc-page .tc-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
+  .trust__credentials {
+    grid-template-columns: 1fr;
   }
 }
 
-/* Pressed state sits after hover so it wins on desktop too */
-.tc-page .tc-btn:active {
-  transform: scale(0.98);
-}
-
-/* ---------- Motion ---------- */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .tc-hero__inner > * {
-    animation: tc-rise 0.6s var(--tc-ease) both;
+@media (max-width: 480px) {
+  .trust__capabilities {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 
-  .tc-hero__inner > :nth-child(2) { animation-delay: 0.07s; }
-  .tc-hero__inner > :nth-child(3) { animation-delay: 0.14s; }
-
-  /* Scroll reveal, CSS only. Unsupported browsers just show the content. */
-  @supports (animation-timeline: view()) {
-    .tc-reveal {
-      animation: tc-rise linear both;
-      animation-timeline: view(); /* must come after the shorthand */
-      animation-range: entry 0% entry 60%;
-    }
+  .trust__cap-title {
+    font-size: 0.88rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tc-page *,
-  .tc-page *::before,
-  .tc-page *::after {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Animates "translate", leaving "transform" free for hover effects */
-@keyframes tc-rise {
-  from {
-    opacity: 0;
-    translate: 0 24px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+  .trust__cap-card,
+  .trust__cred-card {
+    transition: none;
   }
 }

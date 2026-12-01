@@ -23,7 +23,7 @@
   border-radius: 999px;
   box-shadow: 0 8px 24px rgba(18, 48, 74, 0.16), 0 2px 6px rgba(18, 48, 74, 0.08);
 
-  font-family: var(--font-heading, inherit);
+  font-family: inherit;
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1;

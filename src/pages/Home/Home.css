@@ -1,552 +1,293 @@
-/* ==========================================================
-   Home page
-   ========================================================== */
-.home-section,
-.home-section *,
-.home-cta,
-.home-cta * {
-  box-sizing: border-box;
-}
+.home {
+  /* Side padding = the hero's left text edge, so every section lines up */
+  --home-pad-x: clamp(20px, 6.4vw, 128px);
 
-/* ---------- Shared section layout ---------- */
-.home-section {
-  padding-block: clamp(2.75rem, 1.25rem + 4.5vw, 6rem); /* fluid spacing */
-}
-
-.home-section--tint {
-  background: var(--grey-100);
-}
-
-.home-section h2,
-.home-cta h2 {
-  margin: 0 0 1rem;
-  font-size: clamp(1.6rem, 1.15rem + 1.8vw, 2.5rem); /* fluid type */
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.home-section p,
-.home-cta p {
-  text-wrap: pretty;
-}
-
-.home-eyebrow {
   display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #ffffff;
+}
+
+/* Each section spans the full page width */
+.home > * {
+  width: 100%;
+}
+
+/* Stops a sticky navbar covering the heading when scrolling to #services */
+.home #services {
+  scroll-margin-top: 80px;
+}
+
+/* ===========================================================
+   Shared spacing for the three sections below Services
+   =========================================================== */
+.home__block {
+  padding-top: clamp(20px, 2.6vw, 36px);
+}
+
+.home__block--end {
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+/* Use the full available width (overrides the 1200px .container cap here only) */
+.home__block .container {
+  max-width: none;
+  padding: 0 var(--home-pad-x);
+}
+
+/* Small section label: same size as the global h3 scale */
+.home__label {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+}
+
+/* ===========================================================
+   Who We Work With
+   =========================================================== */
+.home__who {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 0.75rem;
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: clamp(16px, 3vw, 40px);
+  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 3vw, 36px);
+  background: var(--support-blue);
+  border-radius: var(--radius);
+}
+
+.home__who-title {
+  padding-right: clamp(16px, 3vw, 40px);
+  border-right: 1px solid var(--grey-300);
+}
+
+.home__who-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.home__who-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.home__who-icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
   color: var(--teal);
 }
 
-.home-eyebrow::before {
-  content: '';
-  flex: none;
-  width: 24px;
-  height: 2px;
-  background: currentColor;
+.home__who-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
-.home-head {
-  max-width: 760px;
-  margin: 0 auto clamp(2rem, 1rem + 2.5vw, 3rem);
-  text-align: center;
+.home__who-label {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--charcoal);
 }
 
-.home-head .home-eyebrow,
-.home-teaser .home-eyebrow {
-  justify-content: center;
-}
-
-.home-head h2 {
-  margin-bottom: 0;
-}
-
-.home-head__text {
-  max-width: 65ch;
-  margin: 1rem auto 0;
-  line-height: 1.7;
-  color: var(--grey-600);
-}
-
-/* ---------- Introduction: split editorial layout ---------- */
-.home-intro {
+/* ===========================================================
+   Our Approach
+   =========================================================== */
+.home__approach {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(200px, 0.8fr) 3fr;
   align-items: center;
-  gap: clamp(1.5rem, 5vw, 5rem);
+  gap: clamp(16px, 3vw, 40px);
 }
 
-.home-intro h2 {
-  margin-bottom: 0;
-}
-
-.home-intro__text {
-  margin: 0;
-  padding-left: clamp(1.25rem, 2.5vw, 2rem);
-  border-left: 3px solid var(--teal);
-  font-size: 1.05rem;
-  line-height: 1.8;
+.home__approach-text {
+  margin-top: 6px;
+  max-width: 22em;
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--grey-600);
 }
 
-/* ---------- Service cards ---------- */
-.home-cards {
+.home__steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2.2vw, 1.75rem);
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: 12px;
 }
 
-.service-card {
-  position: relative; /* anchors the full-card link area */
-  display: grid;
-  grid-row: span 4; /* title, text, list, button */
-  grid-template-rows: subgrid; /* lines those four rows up across cards */
-  row-gap: 0;
-  padding: 2rem 1.75rem;
+.home__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
   background: var(--white);
   border: 1px solid var(--grey-300);
-  border-top: 4px solid var(--teal);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.service-card h3 {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.service-card__text {
-  margin: 0 0 1.25rem;
-  font-size: 0.95rem;
-  line-height: 1.65;
-  color: var(--grey-600);
-}
-
-.service-card__list {
-  align-content: start;
-  margin: 0 0 1.75rem;
-  padding: 1.25rem 0 0;
-  border-top: 1px solid var(--grey-300);
-  list-style: none;
-}
-
-.service-card__list li {
-  position: relative;
-  margin-bottom: 0.5rem;
-  padding-left: 22px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.service-card__list li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: calc(0.75em - 4px); /* centres the dot on the first text line */
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-}
-
-.service-card__btn {
-  align-self: end;
-  justify-self: start;
-}
-
-/* the link covers the whole card, while the HTML keeps one clear link */
-.service-card__btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius);
-}
-
-/* a transformed button would shrink that area to the button, so disable it */
-.service-card .service-card__btn,
-.service-card .service-card__btn:hover,
-.service-card .service-card__btn:active {
-  transform: none;
-}
-
-/* keyboard users see the outline around the whole clickable card */
-.service-card:focus-within {
+.home__step:hover {
+  transform: translateY(-3px);
   border-color: var(--teal);
 }
 
-.service-card .service-card__btn:focus-visible {
-  outline: none;
+.home__step-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  color: var(--teal);
 }
 
-.service-card .service-card__btn:focus-visible::after {
-  outline: 3px solid var(--teal);
-  outline-offset: 3px;
+.home__step-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
-@media (hover: hover) {
-  .service-card:hover {
-    transform: translateY(-6px);
-    border-color: var(--teal);
-    box-shadow: 0 22px 44px color-mix(in srgb, var(--navy) 16%, transparent);
-  }
-
-  .service-card:hover .service-card__btn {
-    background: var(--navy);
-    color: var(--white);
-  }
-}
-
-/* ---------- Who we work with ---------- */
-.home-chips {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 9 items = an even 3 x 3 */
-  gap: 0.875rem;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-
-.home-chips li {
-  display: grid;
-  place-items: center;
-  min-height: 64px;
-  padding: 0.75rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--navy) 10%, transparent);
-  border-radius: var(--radius);
-  background: var(--support-blue);
-  font-size: 0.95rem;
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--navy);
-}
-
-/* ---------- Approach steps ---------- */
-.home-steps {
-  --step-gap: clamp(1.25rem, 2.5vw, 2rem);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--step-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  position: relative;
-  padding: 2rem 1.75rem;
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-/* connector line between steps */
-.step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 3.5rem;
-  left: 100%;
-  width: var(--step-gap);
-  height: 2px;
-  background: var(--teal);
-}
-
-.step__no {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 1.25rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--teal) 12%, var(--white));
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--navy);
-}
-
-.step h3 {
-  margin: 0 0 0.5rem;
-}
-
-.step p {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.65;
-  color: var(--grey-600);
-}
-
-/* ---------- Why AVYADHIK: bento grid ---------- */
-.home-reasons {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.5rem);
-}
-
-.reason {
-  grid-column: span 5;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  background: var(--white);
-  border: 1px solid var(--grey-300);
-  border-radius: var(--radius);
-}
-
-/* wide, narrow / narrow, wide */
-.reason:nth-child(4n + 1),
-.reason:nth-child(4n) {
-  grid-column: span 7;
-  background: linear-gradient(135deg, var(--support-blue), var(--white) 80%);
-}
-
-.reason h3 {
-  margin: 0 0 0.75rem;
-  font-size: 1.2rem;
-  line-height: 1.35;
-}
-
-.reason p {
-  max-width: 55ch;
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.65;
-  color: var(--grey-600);
-}
-
-/* ---------- Trust teaser ---------- */
-.home-teaser {
-  max-width: 880px;
-  margin-inline: auto;
-  padding: clamp(1.75rem, 5vw, 3.5rem);
-  background: var(--white);
-  border: 1px solid var(--grey-300);
-  border-radius: calc(var(--radius) * 1.5);
-  box-shadow: var(--shadow);
-  text-align: center;
-}
-
-.home-teaser__text {
-  max-width: 62ch;
-  margin: 0 auto 1.75rem;
-  line-height: 1.7;
-  color: var(--grey-600);
-}
-
-/* ---------- CTA ---------- */
-.home-cta {
-  position: relative;
-  isolation: isolate; /* keeps the glow between the background and the text */
-  padding-block: clamp(3rem, 1.5rem + 4.5vw, 6rem);
-  background: var(--navy);
-  color: var(--white);
-  text-align: center;
-  overflow: hidden; /* fallback */
-  overflow: clip;
-}
-
-.home-cta::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(45% 80% at 10% 0%, color-mix(in srgb, var(--teal) 45%, transparent), transparent 70%),
-    radial-gradient(40% 70% at 95% 100%, color-mix(in srgb, var(--teal) 30%, transparent), transparent 70%);
-}
-
-.home-cta__inner {
-  max-width: 720px;
-  margin-inline: auto;
-}
-
-.home-cta h2 {
-  color: var(--white);
-}
-
-.home-cta p {
-  margin: 0 0 2rem;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.home-cta__actions {
+.home__step-head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.home__step-num {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 0.875rem;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--white);
+  background: var(--teal);
+  border-radius: 50%;
 }
 
-/* two classes: these beat the base .btn whichever CSS file loads first */
-.btn.btn--light {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--navy);
+.home__step-title {
+  font-size: 1.05rem;
 }
 
-.btn.btn--ghost {
-  background: transparent;
-  border-color: var(--white);
+.home__step-text {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--charcoal);
+}
+
+.home__step-arrow {
+  display: inline-flex;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  color: var(--teal);
+}
+
+.home__step-arrow svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===========================================================
+   Let's Discuss Your Requirements
+   =========================================================== */
+.home__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 3vw, 40px) clamp(20px, 4vw, 56px);
+  color: var(--white);
+  background: linear-gradient(100deg, var(--navy) 55%, var(--teal) 140%);
+  border-radius: var(--radius);
+}
+
+.home__cta h2 {
   color: var(--white);
 }
 
-.home-cta .btn:focus-visible {
-  outline: 3px solid var(--white); /* visible on the navy background */
+.home__cta-text {
+  margin-top: 6px;
+  color: var(--white);
 }
 
-@media (hover: hover) {
-  .btn.btn--light:hover {
-    background: var(--support-blue);
-    border-color: var(--support-blue);
-    color: var(--navy);
+.home__cta .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.home__cta-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.home__cta-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===========================================================
+   Responsive
+   =========================================================== */
+@media (max-width: 1024px) {
+  .home__who {
+    grid-template-columns: 1fr;
   }
 
-  .btn.btn--ghost:hover {
-    background: var(--white);
-    color: var(--navy);
+  .home__who-title {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .home__who-list {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 20px;
+  }
+
+  .home__approach {
+    grid-template-columns: 1fr;
   }
 }
 
-/* ---------- Scroll reveal ---------- */
-@media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal-state='pending'] {
-    opacity: 0;
+@media (max-width: 768px) {
+  .home__steps {
+    grid-template-columns: 1fr;
   }
 
-  /* an animation (not a transition) leaves the card hover transition alone */
-  [data-reveal-state='shown'] {
-    animation: home-reveal 0.6s ease-out var(--reveal-delay, 0ms) backwards;
+  .home__step-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .home__cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .home__cta .btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 
-@keyframes home-reveal {
-  from {
-    opacity: 0;
-    translate: 0 24px;
+@media (max-width: 480px) {
+  .home__who-list {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .service-card {
-    transition-property: border-color, box-shadow;
+  .home__step {
+    transition: none;
   }
 
-  .service-card:hover {
+  .home__step:hover {
     transform: none;
-  }
-}
-
-/* ---------- Tablet ---------- */
-@media (max-width: 960px) {
-  .home-intro {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-cards,
-  .home-steps {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 760px;
-    margin-inline: auto;
-  }
-
-  .service-card {
-    grid-row: auto;
-    grid-template-rows: none; /* cards are stacked, nothing to line up */
-  }
-
-  .service-card__list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)); /* uses the extra width */
-    column-gap: 1.5rem;
-  }
-
-  /* steps become a vertical timeline */
-  .step {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
-  .step__no {
-    flex: none;
-    margin-bottom: 0;
-  }
-
-  .step:not(:last-child)::after {
-    top: 100%;
-    left: calc(1.75rem + 1.5rem - 1px); /* under the centre of the number */
-    width: 2px;
-    height: var(--step-gap);
-  }
-
-  .reason,
-  .reason:nth-child(n) {
-    grid-column: span 6; /* two equal columns */
-  }
-}
-
-/* ---------- Mobile ---------- */
-@media (max-width: 600px) {
-  .home-intro__text {
-    font-size: 1rem;
-  }
-
-  .service-card {
-    padding: 1.625rem 1.375rem;
-  }
-
-  .service-card__list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .service-card__btn {
-    justify-self: stretch;
-  }
-
-  .home-chips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
-  }
-
-  .home-chips li {
-    min-height: 56px;
-    padding: 0.625rem 0.75rem;
-    font-size: 0.85rem;
-  }
-
-  .home-chips li:last-child:nth-child(odd) {
-    grid-column: 1 / -1; /* no orphan tile */
-  }
-
-  .step {
-    gap: 1rem;
-    padding: 1.5rem 1.25rem;
-  }
-
-  .step:not(:last-child)::after {
-    left: calc(1.25rem + 1.5rem - 1px);
-  }
-
-  .reason,
-  .reason:nth-child(n) {
-    grid-column: 1 / -1;
-  }
-
-  .home-cta__actions {
-    flex-direction: column;
-  }
-
-  .home-cta__actions .btn,
-  .home-teaser .btn {
-    width: 100%;
   }
 }

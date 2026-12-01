@@ -6,18 +6,33 @@ import './Navbar.css';
 // Source file: avyadhik-web/public/icon-512.png
 const LOGO_SRC = '/icon-512.png';
 
-// The four words shown under the brand name
-const TAGLINE = ['Care', 'Equipment', 'Technology', 'Wellbeing'];
-
 const serviceLinks = [
   { label: 'Hospital & Healthcare Services', to: '/services/hospital-healthcare' },
   { label: 'Care, Equipment & Facility Support', to: '/services/care-equipment-facility' },
   { label: 'Digital & Technology Services', to: '/services/digital-technology' },
 ];
 
-// Keep these in sync with the 900px breakpoint in Navbar.css
+// Keep these in sync with the 900px breakpoint in Navbar.css.
+// All visual sizing (including the mockup scale unit --u) lives in the CSS.
 const MOBILE_QUERY = '(max-width: 900px)';
 const HOVER_QUERY = '(min-width: 901px) and (hover: hover)';
+
+// Envelope icon (the reference shows a mail icon, not a notepad/list icon)
+const EnquireIcon = () => (
+  <svg
+    className="navbar__cta-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+    <path d="M3.5 7.5 12 13.5l8.5-6" />
+  </svg>
+);
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -145,7 +160,7 @@ export default function Navbar() {
       {/* Keyboard users can jump past the navigation */}
       <a href="#main-content" className="navbar__skip">Skip to content</a>
 
-      <div className="container navbar__inner">
+      <div className="navbar__inner">
         <Link to="/" className="navbar__logo" aria-label="AVYADHIK Healthcare Group home">
           {/*
             Logo from public/icon-512.png (512x512 source). width/height reserve
@@ -167,11 +182,7 @@ export default function Navbar() {
           {/* Real text beside the logo, so it is always sharp and readable */}
           <span className="navbar__brand" aria-hidden="true">
             <span className="navbar__brand-name">AVYADHIK</span>
-            <span className="navbar__tagline">
-              {TAGLINE.map((word) => (
-                <span key={word} className="navbar__tagline-item">{word}</span>
-              ))}
-            </span>
+            <span className="navbar__brand-sub">Healthcare Group</span>
           </span>
         </Link>
 
@@ -200,7 +211,7 @@ export default function Navbar() {
               <NavLink to="/" end className="navbar__link">Home</NavLink>
             </li>
             <li>
-              <NavLink to="/about" className="navbar__link">About Us</NavLink>
+              <NavLink to="/about" className="navbar__link">About</NavLink>
             </li>
 
             <li
@@ -219,7 +230,7 @@ export default function Navbar() {
                 aria-haspopup="true"
                 aria-controls="services-submenu"
               >
-                Our Services
+                Services
                 <span className={`navbar__caret ${servicesOpen ? 'is-open' : ''}`} aria-hidden="true" />
               </button>
 
@@ -238,13 +249,15 @@ export default function Navbar() {
             <li>
               <NavLink to="/trust-credibility" className="navbar__link">Trust &amp; Credibility</NavLink>
             </li>
-            <li className="navbar__cta-item">
-              <NavLink to="/contact" className="navbar__cta">
-                Contact / Enquire
-                <span className="navbar__cta-arrow" aria-hidden="true">→</span>
-              </NavLink>
+            <li>
+              <NavLink to="/contact" className="navbar__link">Contact</NavLink>
             </li>
           </ul>
+
+          <Link to="/contact" className="navbar__cta">
+            <EnquireIcon />
+            Enquire Now
+          </Link>
         </nav>
       </div>
 

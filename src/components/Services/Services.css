@@ -30,15 +30,14 @@
 .services .services__heading {
   margin: 0 0 12px;
   color: var(--services-navy);
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
-  font-weight: 800;
+  font-size: var(--fs-h2);
   line-height: 1.2;
 }
 
 .services .services__subheading {
   margin: 0;
   color: var(--services-text);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
 }
 
@@ -116,10 +115,10 @@
 }
 
 .services .service-card__title {
+  min-width: 0;
   margin: 0;
   color: var(--services-navy);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--fs-h3);
   line-height: 1.35;
 }
 
@@ -130,7 +129,7 @@
 .services .service-card__text {
   margin: 0 0 20px;
   color: var(--services-text);
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
 }
 
@@ -141,8 +140,8 @@
   gap: 8px;
   margin-top: auto; /* keeps links aligned across cards */
   color: var(--services-teal);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--fs-body);
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -161,6 +160,15 @@
 }
 
 /* ---------- Responsive ---------- */
+
+/* Narrow three-column layout: icon sits above the title so it has room */
+@media (min-width: 901px) and (max-width: 1280px) {
+  .service-card__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 @media (max-width: 900px) {
   .services {
     padding-top: 48px;

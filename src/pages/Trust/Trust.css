@@ -13,8 +13,12 @@
   --trust-card-soft: #f1f7fc;
   --trust-border: #e1ebf3;
   --trust-shadow: 0 6px 18px rgba(16, 60, 100, 0.08);
+  --trust-shadow-hover: 0 10px 24px rgba(16, 60, 100, 0.14);
+  --trust-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip; /* guards against stray horizontal scroll, doesn't break sticky */
   background: #ffffff;
   color: var(--trust-text);
   box-sizing: border-box;
@@ -42,15 +46,15 @@
 .trust__heading {
   margin: 0 0 32px;
   text-align: center;
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  font-weight: 700;
+  font-size: var(--fs-h2);
   color: var(--trust-navy);
+  overflow-wrap: anywhere;
 }
 
-/* ---------- Capabilities (6 small cards) ---------- */
+/* ---------- Capabilities (6 cards, 3 per row) ---------- */
 .trust__capabilities {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* minmax(0) stops content forcing overflow */
   gap: 18px;
 }
 
@@ -60,18 +64,18 @@
   align-items: center;
   justify-content: flex-start;
   gap: 12px;
+  min-width: 0;
   padding: 22px 12px 20px;
   text-align: center;
   background: var(--trust-card);
   border: 1px solid var(--trust-border);
   border-radius: 12px;
   box-shadow: var(--trust-shadow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.trust__cap-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(16, 60, 100, 0.14);
+  transition:
+    transform 0.25s var(--trust-ease),
+    box-shadow 0.25s var(--trust-ease),
+    border-color 0.25s var(--trust-ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .trust__cap-icon {
@@ -79,6 +83,7 @@
   width: 38px;
   height: 38px;
   color: var(--trust-teal);
+  transition: transform 0.25s var(--trust-ease);
 }
 
 .trust__cap-icon svg {
@@ -88,16 +93,16 @@
 
 .trust__cap-title {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--fs-h3);
   line-height: 1.35;
   color: var(--trust-navy);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Credentials (3 large cards) ---------- */
 .trust__credentials {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -106,18 +111,18 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   padding: 32px 26px 36px;
   text-align: center;
   background: var(--trust-card-soft);
   border: 1px solid var(--trust-border);
   border-radius: 14px;
   box-shadow: var(--trust-shadow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.trust__cred-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(16, 60, 100, 0.14);
+  transition:
+    transform 0.25s var(--trust-ease),
+    box-shadow 0.25s var(--trust-ease),
+    border-color 0.25s var(--trust-ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .trust__cred-icon {
@@ -125,6 +130,7 @@
   width: 54px;
   height: 54px;
   color: var(--trust-teal);
+  transition: transform 0.25s var(--trust-ease);
 }
 
 .trust__cred-icon svg {
@@ -134,25 +140,82 @@
 
 .trust__cred-title {
   margin: 4px 0 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: var(--fs-h3);
   color: var(--trust-navy);
+  overflow-wrap: anywhere;
 }
 
 .trust__cred-text {
   margin: 0;
   max-width: 260px;
-  font-size: 0.98rem;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--trust-text);
+  overflow-wrap: anywhere;
 }
 
 /* ===========================================================
-   Responsive (cards)
+   Interactions
+   Hover effects only apply on devices that can really hover,
+   so touch screens never get "stuck" hover states.
+   =========================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .trust__cap-card:hover,
+  .trust__cred-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--trust-shadow-hover);
+    border-color: var(--trust-teal);
+  }
+
+  .trust__cap-card:hover .trust__cap-icon,
+  .trust__cred-card:hover .trust__cred-icon {
+    transform: scale(1.08);
+  }
+}
+
+/* Keyboard / assistive focus feedback (works if a card or child ever becomes focusable) */
+.trust__cap-card:focus-within,
+.trust__cred-card:focus-within {
+  border-color: var(--trust-teal);
+  box-shadow: var(--trust-shadow-hover);
+}
+
+.trust__cap-card:focus-visible,
+.trust__cred-card:focus-visible {
+  outline: 2px solid var(--trust-teal);
+  outline-offset: 3px;
+}
+
+/* Pressed feedback: gives touch users a response too */
+.trust__cap-card:active,
+.trust__cred-card:active {
+  transform: translateY(-1px) scale(0.99);
+  box-shadow: var(--trust-shadow);
+  transition-duration: 0.1s;
+}
+
+/* ===========================================================
+   Responsive
+   Desktop  > 1024px : 3-col capabilities, 3-col credentials
+   Tablet   769–1024 : 3-col capabilities, 3-col credentials (tighter)
+   Mobile   <= 768   : stacked credentials, 2-col capabilities
    =========================================================== */
 @media (max-width: 1024px) {
+  .trust__block {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
   .trust__capabilities {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .trust__credentials {
+    gap: 18px;
+  }
+
+  .trust__cred-card {
+    padding: 28px 20px 32px;
   }
 }
 
@@ -162,28 +225,71 @@
   }
 
   .trust__block--credentials {
+    padding-top: 40px;
     padding-bottom: 56px;
   }
 
+  .trust__heading {
+    margin-bottom: 24px;
+  }
+
+  .trust__capabilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* Credentials stack; capped width keeps cards from looking stretched on large phones/small tablets */
   .trust__credentials {
     grid-template-columns: 1fr;
+    max-width: 560px;
+    margin: 0 auto;
+    gap: 16px;
+  }
+
+  .trust__cred-text {
+    max-width: 100%;
   }
 }
 
 @media (max-width: 480px) {
+  .trust__block {
+    padding: 32px 16px 8px;
+  }
+
   .trust__capabilities {
-    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
 
-  .trust__cap-title {
-    font-size: 0.88rem;
+  .trust__cap-card {
+    padding: 18px 10px 16px;
+  }
+
+}
+
+/* Narrow phones: one column so long words don't break */
+@media (max-width: 400px) {
+  .trust__capabilities {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
+/* ===========================================================
+   Reduced motion
+   =========================================================== */
 @media (prefers-reduced-motion: reduce) {
   .trust__cap-card,
-  .trust__cred-card {
+  .trust__cred-card,
+  .trust__cap-icon,
+  .trust__cred-icon {
     transition: none;
+  }
+
+  .trust__cap-card:hover,
+  .trust__cred-card:hover,
+  .trust__cap-card:active,
+  .trust__cred-card:active,
+  .trust__cap-card:hover .trust__cap-icon,
+  .trust__cred-card:hover .trust__cred-icon {
+    transform: none;
   }
 }

@@ -16,10 +16,12 @@
   --e-pad-x: clamp(20px, 4.5vw, 96px);   /* section side padding (cards) */
 
   width: 100%;
+  max-width: 100%;
   margin: 0;      /* no gap under the Navbar */
   padding: 0;
   color: var(--e-text);
   background: #ffffff;
+  overflow-x: clip; /* NEW: guards against horizontal scroll; does not create a scroll container */
 }
 
 .ce *,
@@ -37,9 +39,9 @@
 .ce__heading {
   margin: 0 0 clamp(20px, 2.4vw, 36px);
   text-align: center;
-  font-size: clamp(1.3rem, 2.1vw, 1.9rem);
-  font-weight: 700;
+  font-size: var(--fs-h2);
   color: var(--e-navy);
+  overflow-wrap: break-word; /* NEW: no text overflow on narrow screens */
 }
 
 .ce__grid {
@@ -52,22 +54,34 @@
 .ce__card {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr); /* CHANGED: minmax(0,1fr) lets long titles wrap instead of overflowing */
   column-gap: clamp(12px, 1.4vw, 20px);
   row-gap: 12px;
   align-items: center;
+  min-width: 0; /* NEW: allow grid item to shrink */
   padding: clamp(16px, 1.8vw, 26px) clamp(44px, 4.4vw, 64px) clamp(16px, 1.8vw, 26px)
     clamp(16px, 1.8vw, 26px);
   background: var(--e-card);
   border: 1px solid var(--e-border);
   border-radius: 12px;
   box-shadow: var(--e-shadow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+  -webkit-tap-highlight-color: transparent; /* NEW: we provide our own pressed feedback */
 }
 
-.ce__card:hover {
-  transform: translateY(-3px);
+/* Keyboard: highlight the whole card when its link is focused */
+.ce__card:focus-within {
+  border-color: var(--e-green);
   box-shadow: 0 10px 24px rgba(16, 60, 100, 0.14);
+}
+
+/* Pressed feedback (mouse + touch) */
+.ce__card:active {
+  transform: translateY(-1px) scale(0.99);
+  box-shadow: var(--e-shadow);
 }
 
 .ce__card-icon {
@@ -75,6 +89,7 @@
   width: clamp(34px, 3.2vw, 46px);
   height: clamp(34px, 3.2vw, 46px);
   color: var(--e-green);
+  transition: transform 0.25s ease;
 }
 
 .ce__card-icon svg {
@@ -88,22 +103,31 @@
 
 .ce__card-title {
   margin: 0;
-  font-size: clamp(0.95rem, 1.2vw, 1.2rem);
-  font-weight: 700;
+  min-width: 0;
+  font-size: var(--fs-h3);
   line-height: 1.3;
   color: var(--e-navy);
+  overflow-wrap: break-word;
 }
 
 .ce__card-text {
   grid-column: 1 / -1;
   margin: 0;
   max-width: 34em;
-  font-size: clamp(0.85rem, 1vw, 1rem);
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--e-text);
+  overflow-wrap: break-word;
 }
 
+/* ---------- Arrow link ----------
+   Position/offset is driven by --ax / --ay so the card-level hover,
+   the arrow-level hover and the wide-card centring never fight over
+   the same `transform` declaration. */
 .ce__card-arrow {
+  --ax: 0px;
+  --ay: 0px;
+
   position: absolute;
   right: clamp(14px, 1.6vw, 24px);
   bottom: clamp(14px, 1.6vw, 22px);
@@ -111,7 +135,15 @@
   width: 22px;
   height: 22px;
   color: var(--e-green);
-  transition: transform 0.2s ease, color 0.2s ease;
+  transform: translate(var(--ax), var(--ay));
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+/* NEW: larger invisible hit area (comfortable touch target) */
+.ce__card-arrow::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
 }
 
 .ce__card-arrow svg {
@@ -121,7 +153,11 @@
 
 .ce__card-arrow:hover {
   color: var(--e-green-dark);
-  transform: translateX(3px);
+  --ax: 3px;
+}
+
+.ce__card-arrow:active {
+  --ax: 5px;
 }
 
 .ce__card-arrow:focus-visible {
@@ -139,6 +175,7 @@
 
 .ce__card--wide .ce__card-body {
   display: block;
+  min-width: 0;
 }
 
 .ce__card--wide .ce__card-icon {
@@ -156,17 +193,65 @@
 }
 
 .ce__card--wide .ce__card-arrow {
+  --ay: 50%;
   bottom: 50%;
-  transform: translateY(50%);
 }
 
-.ce__card--wide .ce__card-arrow:hover {
-  transform: translate(3px, 50%);
+/* CHANGED: no separate transform needed; --ax handles the nudge */
+
+/* ===========================================================
+   Hover effects: only on devices that really hover, so touch
+   screens don't get "stuck" hover states after a tap.
+   =========================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .ce__card:hover {
+    transform: translateY(-3px);
+    border-color: var(--e-green);
+    box-shadow: 0 10px 24px rgba(16, 60, 100, 0.14);
+  }
+
+  .ce__card:hover .ce__card-icon {
+    transform: scale(1.06);
+  }
+
+  /* Card hover also nudges the arrow, hinting the card is a link */
+  .ce__card:hover .ce__card-arrow {
+    --ax: 3px;
+  }
+
+  .ce__card:active {
+    transform: translateY(-1px) scale(0.99);
+  }
 }
 
 /* ===========================================================
    Responsive (cards only; hero responsiveness is in Hero.css)
    =========================================================== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .ce__card {
+    padding-right: 52px; /* keep text clear of the arrow */
+  }
+
+  .ce__card-text {
+    max-width: none;
+  }
+}
+
+/* Large phones / small tablets */
+@media (max-width: 768px) {
+  .ce__areas {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+
+  .ce__grid {
+    gap: 16px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 640px) {
   .ce__grid {
     grid-template-columns: 1fr;
@@ -175,11 +260,60 @@
   .ce__card--wide {
     grid-column: auto;
   }
+
+  .ce__card {
+    padding-right: 56px;
+    row-gap: 10px;
+  }
+
+  /* Arrow gets a 44px tap target on small screens */
+  .ce__card-arrow::before {
+    inset: -11px;
+  }
 }
 
+/* Very small phones */
+@media (max-width: 360px) {
+  .ce__card {
+    padding: 14px 50px 14px 14px;
+    column-gap: 10px;
+  }
+}
+
+/* Touch devices: ensure comfortable target + no hover-only affordances */
+@media (pointer: coarse) {
+  .ce__card-arrow {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ce__card-arrow::before {
+    inset: -10px;
+  }
+}
+
+/* ===========================================================
+   Reduced motion
+   =========================================================== */
 @media (prefers-reduced-motion: reduce) {
   .ce__card,
+  .ce__card-icon,
   .ce__card-arrow {
     transition: none;
+  }
+
+  .ce__card:hover,
+  .ce__card:active {
+    transform: none;
+  }
+
+  .ce__card:hover .ce__card-icon {
+    transform: none;
+  }
+
+  .ce__card:hover .ce__card-arrow,
+  .ce__card-arrow:hover,
+  .ce__card-arrow:active {
+    --ax: 0px;
   }
 }

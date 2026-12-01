@@ -60,9 +60,29 @@ const contactItems = [
     label: "Office Address",
     lines: ["[Your office address here]"],
   },
-  { icon: Icons.phone, label: "Phone", lines: ["+91 98765 43210"] },
-  { icon: Icons.whatsapp, label: "WhatsApp", lines: ["+91 98765 43210"] },
-  { icon: Icons.email, label: "Email", lines: ["connect@avyadhik.com"] },
+  {
+    icon: Icons.phone,
+    label: "Phone",
+    lines: ["+91 98765 43210"],
+    href: "tel:+919876543210",
+    action: "Call",
+  },
+  {
+    icon: Icons.whatsapp,
+    label: "WhatsApp",
+    lines: ["+91 98765 43210"],
+    // wa.me needs the country code and number, digits only
+    href: "https://wa.me/919876543210",
+    action: "Chat on WhatsApp at",
+    newTab: true,
+  },
+  {
+    icon: Icons.email,
+    label: "Email",
+    lines: ["connect@avyadhik.com"],
+    href: "mailto:connect@avyadhik.com",
+    action: "Send an email to",
+  },
   {
     icon: Icons.clock,
     label: "Business Hours",
@@ -176,19 +196,54 @@ const Contact = () => {
           <aside className="contact__info">
             <h2 className="contact__info-title">Get in Touch</h2>
             <ul className="contact__list">
-              {contactItems.map((item) => (
-                <li className="contact__item" key={item.label}>
-                  <span className="contact__item-icon">{item.icon}</span>
-                  <div>
-                    <h3 className="contact__item-label">{item.label}</h3>
-                    {item.lines.map((line) => (
-                      <p className="contact__item-text" key={line}>
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                </li>
-              ))}
+              {contactItems.map((item) => {
+                // Items with an href become links; only web links open a new tab
+                const linkProps = {
+                  href: item.href,
+                  ...(item.newTab && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  }),
+                };
+
+                return (
+                  <li className="contact__item" key={item.label}>
+                    {item.href ? (
+                      /* Mouse / touch shortcut: keyboard users use the number link */
+                      <a
+                        {...linkProps}
+                        className="contact__item-icon"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      >
+                        {item.icon}
+                      </a>
+                    ) : (
+                      <span className="contact__item-icon">{item.icon}</span>
+                    )}
+                    <div>
+                      <h3 className="contact__item-label">{item.label}</h3>
+                      {item.lines.map((line) => (
+                        <p className="contact__item-text" key={line}>
+                          {item.href ? (
+                            <a
+                              {...linkProps}
+                              className="contact__item-link"
+                              aria-label={`${item.action} ${line}${
+                                item.newTab ? " (opens in a new tab)" : ""
+                              }`}
+                            >
+                              {line}
+                            </a>
+                          ) : (
+                            line
+                          )}
+                        </p>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </aside>
 

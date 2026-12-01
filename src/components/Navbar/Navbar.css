@@ -4,37 +4,36 @@
      which is 612 units wide. Every size is "units x --u", so the
      whole bar scales together. --u is the only desktop scale knob.
    - Layout: [icon] AVYADHIK / Healthcare Group pinned to the LEFT edge,
-     nav links CENTRED in the bar, "Enquire Now" button on the RIGHT. The bar is full
-     width and uses the page container edges (--nav-container).
+     nav links CENTRED in the bar, "Enquire Now" button on the RIGHT.
    - Breakpoints: >1070 full size (centred) | 901-1070 fluid scale
      | <=900 tablet + mobile drawer | <=600 / <=380 small phones.
      (900px must match MOBILE_QUERY in Navbar.jsx)
-   - Desktop matches the reference: slimmer bar, smaller links,
-     compact button with envelope icon, Home highlighted in teal.
+   - Interaction layer (added): underline hover on desktop links, press
+     feedback on every control, staggered drawer items, larger touch
+     targets on coarse pointers, reduced-motion support.
+     No colours, fonts, radii or shadows were introduced.
    ========================================================== */
 
 .navbar {
   --u: clamp(1.5px, calc(100vw / 612), 1.75px); /* 1 mockup unit */
-  /* Alignment with the page content: the logo's left edge and the button's
-     right edge line up with the hero text / hero image edges.
-     Set --nav-container to the same max-width your page sections use. */
   --nav-container: var(--container-max, 1660px);
-  --nav-h-base: calc(50 * var(--u));            /* was 74u: reference bar is much slimmer */
+  --nav-h-base: calc(50 * var(--u));
   --nav-h: var(--nav-h-base);
-  --logo-h: calc(30 * var(--u));                /* was 34u */
-  --nav-pad-min: calc(30 * var(--u));           /* smallest edge -> logo / button -> edge gap */
+  --logo-h: calc(30 * var(--u));
+  --nav-pad-min: calc(30 * var(--u));
   --nav-gutter: 16px;                           /* drawer side padding */
   --nav-navy: #0b1f4d;
   --nav-link: #1f2d4d;
-  --nav-teal: #0f826a;                          /* "Healthcare Group" + active link */
-  --nav-btn: #0c8a77;                           /* reference button is a slightly brighter teal */
+  --nav-teal: #0f826a;
+  --nav-btn: #0c8a77;
   --nav-btn-dark: #086f60;
 
   position: sticky;
   top: 0;
   z-index: 100;
-  isolation: isolate;                 /* own stacking context for ::before */
-  transition: box-shadow 0.25s ease;  /* no border: the mockup has none */
+  isolation: isolate;
+  max-width: 100%;
+  transition: box-shadow 0.25s ease;
 }
 
 /* Solid white background layer */
@@ -59,22 +58,27 @@
   justify-content: space-between;
   gap: 24px;
   width: 100%;
-  max-width: none;                    /* was 612u + margin:auto, which floated the logo toward the centre */
+  max-width: none;
   height: var(--nav-h);
   margin: 0;
-  /* Full-width bar; side padding grows on wide screens so the logo sits on the
-     same left edge as the page content (and the button on the right edge). */
   padding: 0 max(var(--nav-pad-min), calc((100% - var(--nav-container)) / 2));
   box-sizing: border-box;
-  position: relative;                 /* positioning context for the centred link list */
+  position: relative;
   transition: height 0.25s ease;
 }
 
 /* Reset list defaults so we never depend on a global reset */
-.navbar :where(ul) {                  /* low specificity, so .navbar__submenu padding still applies */
+.navbar :where(ul) {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* Instant tap response, no grey flash on touch devices */
+.navbar a,
+.navbar button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 /* ---------- Skip link (visible on keyboard focus only) ---------- */
@@ -101,18 +105,23 @@
 /* ---------- Logo lockup ---------- */
 .navbar__logo {
   display: flex;
-  align-items: center;                /* icon beside the text block */
-  gap: calc(7.5 * var(--u));          /* was 5u: reference has a clear gap icon -> text */
+  align-items: center;
+  gap: calc(7.5 * var(--u));
   flex-shrink: 0;
   min-width: 0;
   text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.navbar__logo:active {
+  opacity: 0.75;                      /* press feedback (all devices) */
 }
 
 .navbar__logo-img {
   height: var(--logo-h);
   width: auto;
-  aspect-ratio: 1 / 1;                /* icon-512.png is square; reserve space before load */
-  max-width: none;                    /* a global `img { max-width:100% }` can't squash it */
+  aspect-ratio: 1 / 1;
+  max-width: none;
   display: block;
   flex-shrink: 0;
   object-fit: contain;
@@ -123,7 +132,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: calc(2 * var(--u));            /* tight two-line lockup */
+  gap: calc(2 * var(--u));
   min-width: 0;
 }
 
@@ -139,7 +148,7 @@
 
 .navbar__brand-sub {
   font-family: var(--font-heading, var(--font-body, 'Inter', system-ui, sans-serif));
-  font-size: calc(9.6 * var(--u));    /* same overall width as the name */
+  font-size: calc(9.6 * var(--u));
   font-weight: 700;
   letter-spacing: -0.005em;
   line-height: 1.1;
@@ -151,16 +160,13 @@
 .navbar__menu {
   display: flex;
   align-items: center;
-  margin-left: auto;                  /* button sits on the right edge; links are centred (see .navbar__list) */
+  margin-left: auto;
 }
 
 .navbar__list {
   display: flex;
   align-items: center;
   gap: calc(15 * var(--u));
-  /* Centre the links in the middle of the whole bar (not just the space left
-     between logo and button). Absolute + 50% keeps them centred even though
-     the logo and button have different widths. */
   position: absolute;
   top: 50%;
   left: 50%;
@@ -175,22 +181,24 @@
   background: none;
   border: none;
   font-family: var(--font-body, 'Inter', system-ui, sans-serif);
-  font-size: calc(7.5 * var(--u));    /* was 8.85u: links were too large vs the reference */
+  font-size: calc(7.5 * var(--u));
   font-weight: 600;
-  line-height: 1.25;                  /* same box for <a> and <button> */
+  line-height: 1.25;
   letter-spacing: normal;
   color: var(--nav-link);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   padding: 8px 0;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-/* Active page link is teal (reference shows "Home" highlighted).
-   The old rule forced it back to navy on desktop, so it never showed. */
 .navbar__link.active {
   color: var(--nav-teal);
+}
+
+.navbar__link:active {
+  opacity: 0.7;                       /* press feedback (all devices) */
 }
 
 /* Call-to-action button */
@@ -201,13 +209,13 @@
   justify-content: center;
   gap: calc(4.5 * var(--u));
   box-sizing: border-box;
-  min-width: calc(75 * var(--u));     /* was 93u */
-  height: calc(21 * var(--u));        /* was 30u */
+  min-width: calc(75 * var(--u));
+  height: calc(21 * var(--u));
   padding: 0 calc(8 * var(--u));
   background: var(--nav-btn);
   color: #ffffff;
   font-family: var(--font-body, 'Inter', system-ui, sans-serif);
-  font-size: calc(7.2 * var(--u));    /* was 8.2u */
+  font-size: calc(7.2 * var(--u));
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
@@ -220,6 +228,13 @@
   flex-shrink: 0;
   width: calc(8.5 * var(--u));
   height: calc(8.5 * var(--u));
+  transition: transform 0.2s ease;
+}
+
+.navbar__cta:active {
+  background: var(--nav-btn-dark);
+  transform: scale(0.97);             /* pressed state (all devices) */
+  box-shadow: none;
 }
 
 /* Hover effects only on devices that truly hover (no sticky hover on touch) */
@@ -234,6 +249,43 @@
     color: #ffffff;
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(11, 30, 54, 0.18);
+  }
+
+  .navbar__cta:hover .navbar__cta-icon {
+    transform: translateX(1px) scale(1.06);
+  }
+
+  .navbar__cta:active {
+    transform: translateY(0) scale(0.97);
+  }
+}
+
+/* Desktop only: animated underline that follows the link colour */
+@media (min-width: 901px) {
+  .navbar__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.25s ease;
+    pointer-events: none;
+  }
+
+  .navbar__link:focus-visible::after,
+  .navbar__dropdown-btn[aria-expanded='true']::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (min-width: 901px) and (hover: hover) {
+  .navbar__link:hover::after {
+    transform: scaleX(1);
   }
 }
 
@@ -276,6 +328,8 @@
   top: calc(100% + 14px);
   left: -16px;
   min-width: 320px;
+  max-width: calc(100vw - 32px);      /* never wider than the screen */
+  box-sizing: border-box;
   background: var(--white, #ffffff);
   border: 1px solid var(--grey-300, #dde3ea);
   border-radius: var(--radius, 12px);
@@ -284,12 +338,10 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(8px);
-  /* visibility flips AFTER the fade-out so the menu isn't cut off */
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
 }
 
-/* Invisible bridge so the pointer can travel from button to menu
-   across the gap without the hover state dropping */
+/* Invisible bridge so the pointer can travel from button to menu */
 .navbar__submenu::before {
   content: '';
   position: absolute;
@@ -315,10 +367,11 @@
   color: var(--nav-navy);
   text-decoration: none;
   border-radius: 8px;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.navbar__sublink.active {
+.navbar__sublink.active,
+.navbar__sublink:active {
   background: var(--support-blue, #eaf3fb);
   color: var(--nav-navy);
 }
@@ -327,6 +380,7 @@
   .navbar__sublink:hover {
     background: var(--support-blue, #eaf3fb);
     color: var(--nav-navy);
+    transform: translateX(2px);       /* subtle nudge */
   }
 }
 
@@ -338,11 +392,18 @@
   gap: 5px;
   width: 44px;
   height: 44px;
+  box-sizing: border-box;
   background: none;
   border: none;
+  border-radius: 8px;
   padding: 10px;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.navbar__toggle:active {
+  background: var(--grey-100, #f1f4f7);
+  transform: scale(0.94);             /* pressed state */
 }
 
 .navbar__toggle span {
@@ -371,12 +432,34 @@
   display: none;
 }
 
+/* ---------- Touch devices on the desktop layout (e.g. iPad landscape) ---------- */
+@media (min-width: 901px) and (pointer: coarse) {
+  .navbar__link {
+    padding: 12px 0;                  /* taller tap area, same look */
+  }
+
+  .navbar__sublink {
+    padding: 14px;
+  }
+}
+
 /* ---------- Tablet and mobile: drawer navigation ---------- */
+@keyframes navbar-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 900px) {
   .navbar {
-    --u: 1.4px;                       /* fixed scale for logo + button */
+    --u: 1.4px;
     --nav-h-base: 76px;
-    --logo-h: calc(34 * var(--u));    /* keep the original mobile logo size */
+    --logo-h: calc(34 * var(--u));
     border-bottom: 1px solid var(--grey-300, #dde3ea);
   }
 
@@ -400,7 +483,7 @@
 
   .navbar__toggle {
     display: flex;
-    margin-right: -8px;               /* optically aligns the icon with the page gutter */
+    margin-right: -8px;
   }
 
   /* Drawer */
@@ -412,9 +495,10 @@
     left: 0;
     right: 0;
     max-height: calc(100vh - var(--nav-h));            /* fallback */
-    max-height: calc(100dvh - var(--nav-h));           /* accounts for mobile browser bars */
+    max-height: calc(100dvh - var(--nav-h));
     overflow-y: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--white, #ffffff);
     border-bottom: 1px solid var(--grey-300, #dde3ea);
     box-shadow: var(--shadow, 0 12px 32px rgba(11, 30, 54, 0.12));
@@ -432,6 +516,17 @@
     padding: 8px var(--nav-gutter) calc(24px + env(safe-area-inset-bottom, 0px));
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
   }
+
+  /* Drawer items ease in one after another */
+  .navbar__menu.is-open .navbar__list > li,
+  .navbar__menu.is-open .navbar__cta {
+    animation: navbar-item-in 0.3s ease both;
+  }
+  .navbar__menu.is-open .navbar__list > li:nth-child(2) { animation-delay: 0.03s; }
+  .navbar__menu.is-open .navbar__list > li:nth-child(3) { animation-delay: 0.06s; }
+  .navbar__menu.is-open .navbar__list > li:nth-child(4) { animation-delay: 0.09s; }
+  .navbar__menu.is-open .navbar__list > li:nth-child(5) { animation-delay: 0.12s; }
+  .navbar__menu.is-open .navbar__cta { animation-delay: 0.15s; }
 
   /* Dimmed page behind the drawer */
   .navbar__backdrop {
@@ -452,7 +547,7 @@
   }
 
   .navbar__list {
-    position: static;                 /* undo the desktop centring */
+    position: static;
     transform: none;
     flex-direction: column;
     align-items: stretch;
@@ -488,10 +583,16 @@
     border-radius: 12px;
   }
 
+  .navbar__cta-icon {
+    width: 18px;
+    height: 18px;
+  }
+
   /* Submenu becomes an inline accordion */
   .navbar__submenu {
     position: static;
     min-width: 0;
+    max-width: none;
     background: transparent;
     border: none;
     box-shadow: none;
@@ -508,11 +609,6 @@
     display: none;
   }
 
-  .navbar__cta-icon {
-    width: 18px;
-    height: 18px;
-  }
-
   .navbar__submenu.is-open {
     max-height: 360px;
     padding-bottom: 10px;
@@ -524,6 +620,23 @@
     padding: 14px;
     background: var(--grey-100, #f1f4f7);
     margin-bottom: 6px;
+  }
+
+  .navbar__sublink:hover {
+    transform: none;                  /* no sideways nudge inside the accordion */
+  }
+
+  .navbar__sublink:active,
+  .navbar__sublink.active {
+    background: var(--support-blue, #eaf3fb);
+  }
+}
+
+/* Short landscape phones: keep the drawer scrollable and the CTA reachable */
+@media (max-width: 900px) and (max-height: 480px) {
+  .navbar__cta {
+    min-height: 48px;
+    margin-top: 12px;
   }
 }
 
@@ -544,6 +657,10 @@
   .navbar {
     --u: 1.08px;
   }
+
+  .navbar__inner {
+    gap: 12px;
+  }
 }
 
 /* ---------- Respect reduced-motion preferences ---------- */
@@ -552,5 +669,13 @@
   .navbar *,
   .navbar::before {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .navbar__cta:hover,
+  .navbar__cta:active,
+  .navbar__sublink:hover,
+  .navbar__toggle:active {
+    transform: none !important;
   }
 }

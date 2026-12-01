@@ -4,6 +4,9 @@
    The hero is the shared <Hero /> component. All hero styling
    (layout, ring, photo, sizes, colours) comes from Hero.css, so
    there are no hero overrides in this file.
+
+   Typography below the hero uses the shared scale from
+   index.css (--fs-h3, --fs-body).
    =========================================================== */
 .contact {
   --c-navy: #0b2a4a;
@@ -19,6 +22,8 @@
   --c-shadow: 0 8px 22px rgba(16, 60, 100, 0.08);
 
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip; /* NEW: guarantees no horizontal scroll from this section */
   color: var(--c-text);
   background: #ffffff;
 }
@@ -38,7 +43,8 @@
 
 .contact__grid {
   display: grid;
-  grid-template-columns: minmax(260px, 0.62fr) 1fr;
+  /* CHANGED: minmax(0, …) lets columns shrink instead of overflowing */
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
   gap: clamp(16px, 2vw, 28px);
   align-items: start;
   max-width: 1200px;
@@ -47,17 +53,18 @@
 
 /* ---------- Get in Touch ---------- */
 .contact__info {
+  min-width: 0;
   padding: clamp(22px, 2.4vw, 34px);
   background: var(--c-card-soft);
   border: 1px solid var(--c-border);
   border-radius: 14px;
   box-shadow: var(--c-shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
 .contact__info-title {
   margin: 0 0 24px;
-  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
-  font-weight: 700;
+  font-size: var(--fs-h3);
   color: var(--c-navy);
 }
 
@@ -74,6 +81,11 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  min-width: 0;
+}
+
+.contact__item > div {
+  min-width: 0; /* NEW: lets long emails/addresses wrap inside flex row */
 }
 
 .contact__item-icon {
@@ -83,6 +95,7 @@
   height: 30px;
   margin-top: 2px;
   color: var(--c-green);
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .contact__item-icon svg {
@@ -92,32 +105,50 @@
 
 .contact__item-label {
   margin: 0 0 2px;
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: var(--fs-body);
+  font-weight: 600;
   color: var(--c-navy);
 }
 
 .contact__item-text {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--c-text);
   overflow-wrap: anywhere;
 }
 
+/* ---------- Phone / WhatsApp / email links ---------- */
+.contact__item-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contact__item-link:hover {
+  color: var(--c-teal);
+  text-decoration: underline;
+}
+
+.contact__item-link:focus-visible {
+  outline: 2px solid var(--c-teal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 /* ---------- Form card ---------- */
 .contact__form-card {
+  min-width: 0;
   padding: clamp(22px, 2.4vw, 34px);
   background: var(--c-card-soft);
   border: 1px solid var(--c-border);
   border-radius: 14px;
   box-shadow: var(--c-shadow);
+  transition: border-color 0.25s ease;
 }
 
 .contact__form-title {
   margin: 0 0 22px;
-  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
-  font-weight: 700;
+  font-size: var(--fs-h3);
   color: var(--c-navy);
 }
 
@@ -127,9 +158,16 @@
   gap: 14px;
 }
 
+/* Dims the form slightly while the request is in flight */
+.contact__form[aria-busy="true"] .contact__field,
+.contact__form[aria-busy="true"] .contact__consent {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
 .contact__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -143,19 +181,27 @@
 
 .contact__field {
   width: 100%;
+  max-width: 100%;
   padding: 13px 14px;
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 16px; /* 16px stops iOS zooming in on focus */
   color: var(--c-navy);
   background: var(--c-card);
   border: 1px solid var(--c-border);
   border-radius: 8px;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  touch-action: manipulation; /* NEW: removes 300ms tap delay on touch */
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
 }
 
 .contact__field::placeholder {
   color: var(--c-muted);
+  transition: opacity 0.15s ease;
+}
+
+/* Placeholder gently fades once the user focuses the field */
+.contact__field:focus::placeholder {
+  opacity: 0.5;
 }
 
 .contact__field:focus {
@@ -176,6 +222,9 @@
   -webkit-appearance: none;
   padding-right: 36px;
   cursor: pointer;
+  text-overflow: ellipsis; /* NEW: long option text never breaks the row */
+  white-space: nowrap;
+  overflow: hidden;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2a4a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -201,16 +250,19 @@
   font-size: 0.8rem;
   line-height: 1.4;
   color: var(--c-error);
+  animation: contact-fade-in 0.2s ease; /* appears in response to submit */
 }
 
 .contact__alert {
   margin: 0;
   padding: 12px 14px;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   color: #8e1b1b;
   background: #fdecec;
   border: 1px solid #f3bcbc;
   border-radius: 8px;
+  overflow-wrap: anywhere;
+  animation: contact-fade-in 0.25s ease;
 }
 
 /* ---------- Consent ---------- */
@@ -218,18 +270,30 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 0.88rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--c-text);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .contact__consent input {
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
-  margin-top: 3px;
+  margin-top: 5px; /* keeps the checkbox centred on the first line */
   accent-color: var(--c-green);
+  cursor: pointer;
+}
+
+.contact__consent input:focus-visible {
+  outline: 3px solid rgba(14, 138, 134, 0.4);
+  outline-offset: 2px;
+}
+
+.contact__consent input[aria-invalid="true"] {
+  outline: 2px solid var(--c-error);
+  outline-offset: 2px;
 }
 
 .contact__link {
@@ -240,6 +304,12 @@
 
 .contact__link:hover {
   text-decoration: underline;
+}
+
+.contact__link:focus-visible {
+  outline: 2px solid var(--c-teal);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* ---------- Submit ---------- */
@@ -258,11 +328,19 @@
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, transform 0.15s ease;
 }
 
 .contact__submit:hover:not(:disabled) {
   background: var(--c-green-dark);
+}
+
+/* Press feedback (works for mouse, touch and keyboard activation) */
+.contact__submit:active:not(:disabled) {
+  background: var(--c-green-dark);
+  transform: scale(0.985);
 }
 
 .contact__submit:disabled {
@@ -279,6 +357,7 @@
   display: inline-flex;
   width: 18px;
   height: 18px;
+  transition: transform 0.2s ease;
 }
 
 .contact__submit-icon svg {
@@ -302,38 +381,118 @@
   }
 }
 
+@keyframes contact-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .contact__success {
   margin: 0;
   padding: 12px 14px;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   color: var(--c-green-dark);
   background: #e6f6f1;
   border: 1px solid #b9e3d6;
   border-radius: 8px;
+  animation: contact-fade-in 0.3s ease;
+}
+
+/* ===========================================================
+   Hover effects: only on devices that truly hover, so touch
+   screens never get "stuck" hover states after a tap.
+   =========================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .contact__info:hover,
+  .contact__form-card:hover {
+    border-color: var(--c-teal);
+  }
+
+  .contact__item:hover .contact__item-icon {
+    transform: scale(1.1);
+    color: var(--c-teal);
+  }
+
+  .contact__field:hover:not(:focus):not([aria-invalid="true"]) {
+    border-color: var(--c-teal);
+  }
+
+  .contact__submit:hover:not(:disabled) .contact__submit-icon {
+    transform: translateX(4px);
+  }
 }
 
 /* ===========================================================
    Responsive
+   Desktop  : > 900px   two columns
+   Tablet   : 561–900px single column, contact list in 2 cols
+   Mobile   : ≤ 560px   everything stacked, comfortable taps
    =========================================================== */
 @media (max-width: 900px) {
   .contact__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Use the extra width on tablets instead of one long column */
+  .contact__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 24px;
   }
 }
 
 @media (max-width: 560px) {
+  .contact__body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .contact__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
   .contact__row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Comfortable touch targets (44px is the recommended minimum) */
+  .contact__field,
+  .contact__submit {
+    min-height: 44px;
+  }
+
+  .contact__textarea {
+    min-height: 120px;
+  }
+
+  .contact__consent {
+    padding: 4px 0; /* larger tap area around the checkbox row */
   }
 }
 
+/* ===========================================================
+   Accessibility: respect reduced-motion preferences
+   =========================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .contact__field,
-  .contact__submit {
-    transition: none;
+  .contact *,
+  .contact *::before,
+  .contact *::after {
+    transition: none !important;
+    animation: none !important;
   }
 
   .contact__spinner {
-    animation-duration: 1.6s;
+    /* keep a slow spin so "loading" is still communicated */
+    animation: contact-spin 1.6s linear infinite !important;
+  }
+
+  .contact__submit:active:not(:disabled) {
+    transform: none;
   }
 }

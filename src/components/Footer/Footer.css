@@ -77,12 +77,21 @@
   margin: 0;
 }
 
+/* Touch polish: no 300ms double-tap delay, no grey flash (our :active styles replace it) */
+.footer a,
+.footer button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 /* ---------- Full-width gutters (replaces .container) ---------- */
 .footer__inner {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding-inline: var(--f-pad-x);
+  /* gutters also clear the notch / rounded corners in landscape on phones */
+  padding-left: max(var(--f-pad-x), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--f-pad-x), env(safe-area-inset-right, 0px));
 }
 
 /* ---------- Grid ---------- */
@@ -116,6 +125,7 @@
   background: var(--f-white);
   border-radius: 18px;
   box-shadow: 0 0 0 3px rgba(53, 169, 230, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
 }
 
 .footer__logo-img {
@@ -128,6 +138,7 @@
 .footer__logo-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.1;
 }
 
@@ -154,7 +165,7 @@
 }
 
 .footer__statement {
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   line-height: 1.7;
   max-width: 380px;
 }
@@ -186,9 +197,8 @@
   position: relative;
   margin: 0 0 18px;
   padding-bottom: 10px;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 600;
-  letter-spacing: 0.01em;
   line-height: 1.3;
   color: var(--f-white);
 }
@@ -211,7 +221,7 @@
 
 .footer__col li {
   margin-bottom: 2px;
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
 }
 
@@ -262,6 +272,10 @@
   border-radius: 50%;
 }
 
+.footer .footer__top:focus-visible {
+  border-radius: 999px;
+}
+
 .footer__contact li {
   padding-block: 5px;
   color: var(--f-text-soft);
@@ -278,7 +292,9 @@
 .footer .footer__wordmark {
   margin-top: clamp(24px, 4vw, 48px);
   font-family: var(--font-heading, sans-serif);
-  font-size: clamp(3rem, 15vw, 14rem);
+  /* 13.5vw (was 15vw): the 8 bold capitals plus letter-spacing could just
+     touch the screen edge on narrow phones and get clipped */
+  font-size: clamp(3rem, 13.5vw, 14rem);
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: 0.02em;
@@ -304,7 +320,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  font-size: 0.85rem;
+  font-size: var(--fs-body);
 }
 
 .footer__legal {
@@ -336,6 +352,43 @@
     transform 0.2s ease;
 }
 
+.footer__top span {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+/* ---------- Keyboard focus: same feedback as hover ---------- */
+.footer__social-link:focus-visible,
+.footer__top:focus-visible {
+  background: var(--f-green);
+  border-color: var(--f-green);
+  color: var(--f-navy-900);
+}
+
+.footer__top:focus-visible span {
+  transform: translateY(-2px);
+}
+
+/* ---------- Pressed state: works for mouse, touch and keyboard ---------- */
+.footer__social-link:active,
+.footer__top:active {
+  transform: scale(0.95);
+}
+
+.footer__col a:active,
+.footer__legal a:active {
+  color: var(--f-white);
+}
+
+.footer__col a:active span,
+.footer__legal a:active span {
+  background-size: 100% 1px;
+}
+
+.footer__logo:active .footer__logo-tile {
+  transform: scale(0.97);
+}
+
 /* ---------- Hover: only on devices that can hover ---------- */
 @media (hover: hover) {
   .footer__col:hover .footer__heading::after {
@@ -356,6 +409,10 @@
     background-size: 100% 1px;
   }
 
+  .footer__logo:hover .footer__logo-tile {
+    transform: translateY(-2px);
+  }
+
   .footer__social-link:hover {
     background: var(--f-green);
     border-color: var(--f-green);
@@ -368,6 +425,16 @@
     border-color: var(--f-green);
     color: var(--f-navy-900);
     transform: translateY(-2px);
+  }
+
+  .footer__top:hover span {
+    transform: translateY(-2px);
+  }
+
+  /* pressed wins over hover (same specificity, later in the file) */
+  .footer__social-link:active,
+  .footer__top:active {
+    transform: scale(0.95);
   }
 }
 
@@ -414,11 +481,12 @@
   }
 }
 
-/* ---------- Mobile ---------- */
-@media (max-width: 600px) {
+/* ---------- Small tablet / large phone: two columns ---------- */
+/* Three columns get cramped here (long service names wrap to 3-4 lines),
+   so brand stacks and Contact takes the full row under the two link lists. */
+@media (max-width: 768px) {
   .footer__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .footer__brand {
@@ -427,6 +495,22 @@
 
   .footer__logo {
     margin-bottom: 20px;
+  }
+
+  .footer__col--contact {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .footer__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .footer__col--contact {
+    grid-column: auto;
   }
 
   .footer__logo-tile {
@@ -453,6 +537,17 @@
   }
 }
 
+/* ---------- Very small phones: one link per row ---------- */
+@media (max-width: 360px) {
+  .footer .footer__nav-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer__legal {
+    gap: 0 20px;
+  }
+}
+
 /* ---------- Accessibility ---------- */
 @media (prefers-reduced-motion: reduce) {
   .footer *,
@@ -463,7 +558,13 @@
 
   .footer__col a:hover,
   .footer__social-link:hover,
-  .footer__top:hover {
+  .footer__social-link:active,
+  .footer__top:hover,
+  .footer__top:active,
+  .footer__top:hover span,
+  .footer__top:focus-visible span,
+  .footer__logo:hover .footer__logo-tile,
+  .footer__logo:active .footer__logo-tile {
     transform: none;
   }
 }

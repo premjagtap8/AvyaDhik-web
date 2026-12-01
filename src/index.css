@@ -20,6 +20,13 @@
   --container: 1200px;
   --radius: 10px;
   --shadow: 0 4px 16px rgba(11, 61, 110, 0.08);
+
+  /* Typography scale for content below the hero (lead's guidelines).
+     Desktop: H2 36-48px | H3 24-32px | Body 16-18px.
+     The hero keeps using the global h1 rule below and Hero.css. */
+  --fs-h2: clamp(1.625rem, 1rem + 2.2vw, 3rem);        /* 26px -> 48px */
+  --fs-h3: clamp(1.25rem, 1rem + 1vw, 2rem);           /* 20px -> 32px */
+  --fs-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);   /* 16px -> 18px */
 }
 
 *,

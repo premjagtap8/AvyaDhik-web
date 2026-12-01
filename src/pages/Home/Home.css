@@ -6,6 +6,8 @@
   flex-direction: column;
   width: 100%;
   background: #ffffff;
+  /* Safety net: no accidental horizontal scroll from any child */
+  overflow-x: clip;
 }
 
 /* Each section spans the full page width */
@@ -35,9 +37,9 @@
   padding: 0 var(--home-pad-x);
 }
 
-/* Small section label: same size as the global h3 scale */
+/* Section label ("Who We Work With", "Our Approach"): H3 size from index.css */
 .home__label {
-  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-size: var(--fs-h3);
 }
 
 /* ===========================================================
@@ -60,7 +62,7 @@
 
 .home__who-list {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr)); /* minmax(0) lets long labels wrap instead of stretching the grid */
   gap: 12px;
 }
 
@@ -69,7 +71,9 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   text-align: center;
+  cursor: default;
 }
 
 .home__who-icon {
@@ -77,6 +81,7 @@
   width: 40px;
   height: 40px;
   color: var(--teal);
+  transition: transform 0.25s ease;
 }
 
 .home__who-icon svg {
@@ -84,10 +89,13 @@
   height: 100%;
 }
 
+/* Small caption under each icon: intentionally kept small */
 .home__who-label {
   font-size: 0.78rem;
   line-height: 1.3;
   color: var(--charcoal);
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
 }
 
 /* ===========================================================
@@ -100,10 +108,15 @@
   gap: clamp(16px, 3vw, 40px);
 }
 
+.home__approach-intro,
+.home__steps > * {
+  min-width: 0;
+}
+
 .home__approach-text {
   margin-top: 6px;
   max-width: 22em;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--grey-600);
 }
@@ -127,9 +140,8 @@
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.home__step:hover {
-  transform: translateY(-3px);
-  border-color: var(--teal);
+.home__step > div {
+  min-width: 0; /* lets the title / text wrap inside the flex row */
 }
 
 .home__step-icon {
@@ -138,6 +150,7 @@
   width: 40px;
   height: 40px;
   color: var(--teal);
+  transition: transform 0.25s ease;
 }
 
 .home__step-icon svg {
@@ -147,6 +160,7 @@
 
 .home__step-head {
   display: flex;
+  flex-wrap: wrap; /* number badge and title wrap instead of overflowing */
   align-items: center;
   gap: 8px;
 }
@@ -166,15 +180,18 @@
   border-radius: 50%;
 }
 
+/* Step title: H3 size from index.css */
 .home__step-title {
-  font-size: 1.05rem;
+  font-size: var(--fs-h3);
+  overflow-wrap: anywhere;
 }
 
 .home__step-text {
   margin-top: 4px;
-  font-size: 0.82rem;
-  line-height: 1.45;
+  font-size: var(--fs-body);
+  line-height: 1.5;
   color: var(--charcoal);
+  overflow-wrap: anywhere;
 }
 
 .home__step-arrow {
@@ -204,12 +221,21 @@
   border-radius: var(--radius);
 }
 
-.home__cta h2 {
-  color: var(--white);
+.home__cta > div {
+  min-width: 0;
 }
 
+/* CTA heading: H2 size from index.css */
+.home__cta h2 {
+  font-size: var(--fs-h2);
+  color: var(--white);
+  overflow-wrap: break-word;
+}
+
+/* CTA paragraph: body size from index.css */
 .home__cta-text {
   margin-top: 6px;
+  font-size: var(--fs-body);
   color: var(--white);
 }
 
@@ -219,12 +245,14 @@
   gap: 10px;
   flex: 0 0 auto;
   white-space: nowrap;
+  transition: transform 0.15s ease;
 }
 
 .home__cta-icon {
   display: inline-flex;
   width: 18px;
   height: 18px;
+  transition: transform 0.2s ease;
 }
 
 .home__cta-icon svg {
@@ -233,8 +261,126 @@
 }
 
 /* ===========================================================
+   Interactions
+   Hover effects only apply on devices that truly hover, so touch
+   screens never get "stuck" hover states after a tap.
+   =========================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .home__step:hover {
+    transform: translateY(-3px);
+    border-color: var(--teal);
+  }
+
+  .home__step:hover .home__step-icon {
+    transform: scale(1.08);
+  }
+
+  .home__who-item:hover .home__who-icon {
+    transform: translateY(-3px) scale(1.08);
+  }
+
+  .home__who-item:hover .home__who-label {
+    color: var(--navy);
+  }
+
+  .home__cta .btn:hover .home__cta-icon {
+    transform: translateX(4px);
+  }
+}
+
+/* Keyboard users: step cards react when anything inside them has focus */
+.home__step:focus-within {
+  border-color: var(--teal);
+}
+
+/* Press feedback for the CTA button (mouse, touch and keyboard) */
+.home__cta .btn:active {
+  transform: scale(0.97);
+}
+
+/* Visible keyboard focus on the dark CTA background */
+.home__cta .btn:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* ===========================================================
+   Hero buttons: "Explore Our Services" + "Contact Us"
+   (interaction only - colours, sizes and borders stay as defined)
+   =========================================================== */
+.home .heroo__btn {
+  transition: transform 0.2s ease, background-color 0.2s ease,
+    color 0.2s ease, border-color 0.2s ease;
+}
+
+.home .heroo__btn .heroo__icon {
+  transition: transform 0.25s ease;
+  transform-origin: center;
+}
+
+@keyframes home-phone-ring {
+  0%, 100% { transform: rotate(0); }
+  15%      { transform: rotate(-16deg); }
+  30%      { transform: rotate(14deg); }
+  45%      { transform: rotate(-10deg); }
+  60%      { transform: rotate(8deg); }
+  75%      { transform: rotate(-4deg); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .heroo__btn:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Arrow slides forward on "Explore Our Services" */
+  .home .heroo__btn--primary:hover .heroo__icon {
+    transform: translateX(5px);
+  }
+
+  /* Phone icon rings on "Contact Us" */
+  .home .heroo__btn--secondary:hover .heroo__icon {
+    animation: home-phone-ring 0.7s ease-in-out;
+  }
+}
+
+/* Press feedback (mouse, touch, keyboard) */
+.home .heroo__btn:active {
+  transform: scale(0.97);
+}
+
+/* Touch devices: ring the phone briefly when pressed */
+.home .heroo__btn--secondary:active .heroo__icon {
+  animation: home-phone-ring 0.7s ease-in-out;
+}
+
+/* Visible keyboard focus */
+.home .heroo__btn:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.home .heroo__btn--primary:focus-visible .heroo__icon {
+  transform: translateX(5px);
+}
+
+/* ===========================================================
    Responsive
    =========================================================== */
+
+/* Laptops and below: with the larger step titles / text, the 2-column
+   approach layout is too tight for 3 steps, so the intro stacks above them.
+   (Raised from 1200px to 1440px to fit the new type scale.) */
+@media (max-width: 1440px) {
+  .home__approach {
+    grid-template-columns: 1fr;
+  }
+
+  .home__approach-text {
+    max-width: none;
+  }
+}
+
+/* Tablet */
 @media (max-width: 1024px) {
   .home__who {
     grid-template-columns: 1fr;
@@ -242,22 +388,22 @@
 
   .home__who-title {
     padding-right: 0;
+    padding-bottom: 12px;
     border-right: 0;
+    border-bottom: 1px solid var(--grey-300);
   }
 
   .home__who-list {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: 20px;
-  }
-
-  .home__approach {
-    grid-template-columns: 1fr;
   }
 }
 
+/* Large phones / small tablets */
 @media (max-width: 768px) {
   .home__steps {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .home__step-arrow {
@@ -276,18 +422,58 @@
   }
 }
 
+/* Phones */
 @media (max-width: 480px) {
   .home__who-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home__who {
+    padding: 16px;
+  }
+
+  .home__step {
+    padding: 14px;
+  }
+
+  .home__cta {
+    gap: 20px;
   }
 }
 
+/* Reduced motion: remove all movement, keep colour/border feedback */
 @media (prefers-reduced-motion: reduce) {
-  .home__step {
+  .home__step,
+  .home__step-icon,
+  .home__who-icon,
+  .home__who-label,
+  .home__cta .btn,
+  .home__cta-icon {
     transition: none;
   }
 
-  .home__step:hover {
+  .home__step:hover,
+  .home__step:hover .home__step-icon,
+  .home__who-item:hover .home__who-icon,
+  .home__cta .btn:hover .home__cta-icon,
+  .home__cta .btn:active {
     transform: none;
+  }
+
+  .home .heroo__btn,
+  .home .heroo__btn .heroo__icon {
+    transition: none;
+  }
+
+  .home .heroo__btn:hover,
+  .home .heroo__btn:active,
+  .home .heroo__btn--primary:hover .heroo__icon,
+  .home .heroo__btn--primary:focus-visible .heroo__icon {
+    transform: none;
+  }
+
+  .home .heroo__btn--secondary:hover .heroo__icon,
+  .home .heroo__btn--secondary:active .heroo__icon {
+    animation: none;
   }
 }
